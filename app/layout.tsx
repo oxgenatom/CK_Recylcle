@@ -1,5 +1,6 @@
 import "./globals.css";
 import CompanyScope from "@/components/CompanyScope";
+import HomeNavigation from "@/components/HomeNavigation";
 import { authenticatedIdentity,selectedCompany,HttpError } from "@/lib/auth";
 import { TenantService } from "@/lib/tenancy";
 import { multiTenantEnabled } from "@/lib/tenancy-config";
@@ -21,6 +22,7 @@ export default async function Layout({children}:{children:React.ReactNode}) {
   return <html lang="th"><head>
     {enabled&&companyId&&<script id="ck-company-scope" dangerouslySetInnerHTML={{__html:script}}/>}
   </head><body>
+    <HomeNavigation />
     {enabled?<CompanyScope companyId={companyId} choices={choices} authenticated={authenticated}>{children}</CompanyScope>:children}
   </body></html>;
 }

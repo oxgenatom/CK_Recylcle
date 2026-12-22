@@ -57,6 +57,7 @@ test("company print settings persist, protect concurrent changes, isolate enviro
     const initial = await getReceiptPrintSettings(admin);
     assert.equal(initial.version, 0);
     assert.equal(initial.settings.referencePrefix, "CK");
+    assert.equal(initial.settings.dateFormat, "iso");
     const old = await save(editor, raw);
     assert.equal(old.body.reference, "CK-20261222-01");
     assert.equal(old.body.customerPhone, "02-123-4567");
@@ -66,6 +67,7 @@ test("company print settings persist, protect concurrent changes, isolate enviro
       referencePrefix: "ME",
       headerText: "ที่อยู่\nเบอร์โทร",
       footerText: "ขอบคุณ",
+      dateFormat: "thai-long" as const,
     };
     await assert.rejects(
       saveReceiptPrintSettings(editor, custom, 0),
@@ -128,7 +130,7 @@ test("company print settings persist, protect concurrent changes, isolate enviro
       "switching prefixes does not reset the daily counter",
     );
     await db().query(
-      "UPDATE receipt_print_settings SET settings=settings-'referencePrefix' WHERE company_id=$1",
+      "UPDATE receipt_print_settings SET settings=settings-'referencePrefix'-'dateFormat' WHERE company_id=$1",
       [admin.company],
     );
     assert.equal(
@@ -137,6 +139,10 @@ test("company print settings persist, protect concurrent changes, isolate enviro
       "legacy JSON settings receive the default without a migration",
     );
     assert.equal((await save(editor, raw)).body.reference, "CK-20261222-06");
+    assert.equal(
+      (await getReceiptPrintSettings(admin)).settings.dateFormat,
+      "iso",
+    );
     process.env.FLOW_MODE = "live";
     assert.equal((await getReceiptPrintSettings(admin)).version, 0);
     process.env.FLOW_MODE = "mock";

@@ -2,6 +2,7 @@ import type { Receipt, Supplier } from "@/lib/model";
 import { printBank } from "@/lib/print-bank";
 import { formatMoney, formatQuantity } from "@/lib/format-money";
 import { excludedFromReport } from "@/lib/receipt-status";
+import { formatReceiptDate } from "@/lib/receipt-date";
 import type { CSSProperties } from "react";
 import {
   defaultReceiptPrintSettings,
@@ -47,7 +48,7 @@ export default function ReceiptPrint({
         {settings.referenceLabel}: {r.body.reference || "-"}
       </p>
       <p>
-        วันที่: {r.body.date}
+        วันที่: {formatReceiptDate(r.body.date, settings.dateFormat)}
         <br />
         ผู้จำหน่าย: {r.body.supplier.name}
         <br />
@@ -76,7 +77,7 @@ export default function ReceiptPrint({
         {[
           ["รวมรายการ", r.totals.subtotal],
           ["ส่วนลด", r.totals.discount],
-          ["ฐานภาษี", r.totals.taxable],
+          ["ยอดรวม", r.totals.taxable],
           ["VAT", r.totals.vat],
           ["ยอดสุทธิ (บาท)", r.totals.total],
         ].map(([label, value]) => (

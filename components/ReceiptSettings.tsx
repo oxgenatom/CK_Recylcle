@@ -485,9 +485,28 @@ export default function ReceiptSettings() {
                   <div className={styles.sectionHeading}>
                     <span>04</span>
                     <div>
-                      <h2>กระดาษและตัวอักษร</h2>
+                      <h2>วันที่ กระดาษ และตัวอักษร</h2>
                     </div>
                   </div>
+                  <label>
+                    รูปแบบวันที่
+                    <select
+                      aria-label="รูปแบบวันที่"
+                      value={settings.dateFormat}
+                      onChange={(e) =>
+                        change(
+                          "dateFormat",
+                          e.target.value as ReceiptPrintSettings["dateFormat"],
+                        )
+                      }
+                    >
+                      <option value="iso">2026-12-11 (ค.ศ.)</option>
+                      <option value="thai-long">11 ธันวาคม 2569 (พ.ศ.)</option>
+                    </select>
+                  </label>
+                  <p className={styles.hint}>
+                    เลือกรูปแบบวันที่บนบิลพิมพ์และรูปภาพ พร้อมดูตัวอย่างทันที
+                  </p>
                   <div className={styles.fields}>
                     <label>
                       ขนาดกระดาษ
@@ -543,7 +562,8 @@ export default function ReceiptSettings() {
                 </div>
               )}
               <p className={styles.hint}>
-                หัวบิล ท้ายบิล และรูปแบบกระดาษใช้เมื่อพิมพ์บิลทั้งใหม่และเดิม
+                หัวบิล ท้ายบิล รูปแบบวันที่
+                และกระดาษใช้เมื่อพิมพ์บิลทั้งใหม่และเดิม
                 คำนำหน้าเลขเอกสารใช้เฉพาะบิลใหม่
                 เลขเอกสารและยอดเงินของบิลเดิมคงเดิม
               </p>

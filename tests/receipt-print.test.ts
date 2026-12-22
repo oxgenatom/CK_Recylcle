@@ -126,6 +126,25 @@ test("custom text is escaped and multiline, optional footer sections and print d
   );
 });
 
+test("Thai Buddhist dates and the total label render consistently on bills, previews and images without changing stored dates", () => {
+  const dated = { ...receipt, body: { ...receipt.body, date: "2026-12-11" } };
+  const original = JSON.stringify(dated);
+  for (const mode of [{}, { preview: true }, { image: true }]) {
+    const html = renderToStaticMarkup(
+      createElement(ReceiptPrint, {
+        receipt: dated,
+        settings: { ...defaultReceiptPrintSettings, dateFormat: "thai-long" },
+        ...mode,
+      }),
+    );
+    assert.ok(html.includes("วันที่: 11 ธันวาคม 2569"));
+    assert.ok(html.includes("<dt>ยอดรวม</dt><dd>8.50</dd>"));
+    assert.ok(!html.includes("ฐานภาษี"));
+    assert.ok(html.includes(dated.body.reference));
+  }
+  assert.equal(JSON.stringify(dated), original);
+});
+
 test("contact phone imports both supported phone fields without showing undefined", () => {
   const phones = mapContacts([
     {

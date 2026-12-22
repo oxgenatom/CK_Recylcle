@@ -1,10 +1,10 @@
 # Production source baseline — 22 December 2026
 
-The main checkout and GitHub default branch `feat/receiving-app` were reconciled with https://ck-recycle.vercel.app, deployment `dpl_9WBTAMSwGEqjgXCY4EwiuxZqehpe` (297 source files). This records already deployed work; it does not publish another deployment.
+The main checkout and GitHub default branch `feat/receiving-app` were reconciled with https://ck-recycle.vercel.app, deployment `dpl_CRHQzAKhE91FPYMEXXA2q1Cze5M6` (301 source files). This records already deployed work; it does not publish another deployment.
 
 Application code, routes, styles, migrations, dependencies and production configuration match deployment bytes. Source hashes and explicit repository exceptions are recorded in [production-source-manifest.json](production-source-manifest.json). Local release reports and AGENTS.md production-release rules are retained. Git ignore rules and this baseline record are repository housekeeping files.
 
-The missing production changes were receipt PNG export/native sharing and configurable reference prefixes. Their components, dependency lockfile, service changes, tests and documentation were imported. Existing home navigation, company scoping, payment corrections and bill-only FlowAccount remarks sync remain included.
+The missing production changes were receipt PNG export/native sharing and configurable reference prefixes, followed by Thai Buddhist receipt dates and the updated total label deployed while the first synchronization's CI was running. Their components, dependency lockfile, service changes, tests and documentation were imported. Existing home navigation, company scoping, payment corrections and bill-only FlowAccount remarks sync remain included.
 
 Six validated CI/fixture repairs remain newer than deployment copies: `.github/workflows/ci.yml`, `playwright.config.ts`, `playwright.flowaccount.config.ts`, `playwright.recovery.config.ts`, `scripts/mock-server.ts` and `tests/e2e/receiving.spec.ts`. They select correct fixtures, use Chromium by default in CI and keep interrupted-submission fixtures valid. Their deployment copies were checked against the prior baseline to confirm no intervening engineering change was lost. Replacing them would restore known CI failures.
 
@@ -14,7 +14,7 @@ The baseline includes returned-payment bank corrections, bill-only FlowAccount r
 
 ## Preserved local work
 
-Before replacing files in this reconciliation, tracked and non-ignored source files were backed up with hashes, binary patches and a Git bundle at `D:/work/ck-github-production-sync-20261222`. No files needed archiving in this round. Ignored credentials, Vercel linkage and local data remain in place. Previous cleanup evidence is at `D:/work/ck-main-production-sync-20261222`.
+Before replacing files in each reconciliation, tracked and non-ignored source files were backed up with hashes, binary patches and a Git bundle at `D:/work/ck-github-production-sync-20261222` and `D:/work/ck-github-production-sync-20261222-r2`. No files needed archiving in these rounds. Ignored credentials, Vercel linkage and local data remain in place. Previous cleanup evidence is at `D:/work/ck-main-production-sync-20261222`.
 
 During that earlier cleanup, six files absent from production were archived and removed from the active checkout:
 

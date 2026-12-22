@@ -29,7 +29,9 @@ test("receipt settings and Flow company header stay isolated across active compa
     const b = { id: await identity("receipt-company-b"), company: second.companyId, role: "admin" as const };
     const initial = await getReceiptPrintSettings(a);
     assert.equal(initial.settings.companyName, "Company A");
-    await saveReceiptPrintSettings(a, { ...initial.settings, headerText: "Header A", referencePrefix: "ME" }, 0);
+    await saveReceiptPrintSettings(a, { ...initial.settings, headerText: "Header A", referencePrefix: "ME", dateFormat: "thai-long" }, 0);
+    assert.equal((await getReceiptPrintSettings(a)).settings.dateFormat, "thai-long");
+    assert.equal((await getReceiptPrintSettings(b)).settings.dateFormat, "iso");
     assert.equal((await getReceiptPrintSettings(a)).settings.referencePrefix, "ME");
     assert.equal((await getReceiptPrintSettings(b)).settings.referencePrefix, "CK");
     assert.equal((await getReceiptPrintSettings(a)).settings.headerText, "Header A");
@@ -58,6 +60,7 @@ test("receipt settings and Flow company header stay isolated across active compa
     fail = true;
     await assert.rejects(fetchCompanyHeader(a.company), /ดึงข้อมูลบริษัทจาก FlowAccount ไม่สำเร็จ/);
     assert.equal((await getReceiptPrintSettings(a)).version, 0, "mock and production settings are separate");
+    assert.equal((await getReceiptPrintSettings(a)).settings.dateFormat, "iso");
     await saveReceiptPrintSettings(a, { ...initial.settings, headerText: "Production A", referencePrefix: "PROD" }, 0);
     await query("UPDATE companies SET flow_environment='sandbox' WHERE id=$1", [a.company]);
     assert.equal((await getReceiptPrintSettings(a)).version, 0);

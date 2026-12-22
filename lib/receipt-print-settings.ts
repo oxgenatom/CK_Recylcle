@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { receiptReferencePrefixSchema } from "./reference";
+import { receiptDateFormats } from "./receipt-date";
 
 export const receiptPrintSettingsSchema = z
   .object({
@@ -11,6 +12,7 @@ export const receiptPrintSettingsSchema = z
     footerText: z.string().trim().max(1000),
     paperWidth: z.enum(["58", "80"]),
     fontSize: z.enum(["small", "normal", "large"]),
+    dateFormat: z.enum(receiptDateFormats).default("iso"),
     showBank: z.boolean(),
     showSignature: z.boolean(),
   })
@@ -30,6 +32,7 @@ export const defaultReceiptPrintSettings: ReceiptPrintSettings = {
   footerText: "",
   paperWidth: "80",
   fontSize: "normal",
+  dateFormat: "iso",
   showBank: true,
   showSignature: true,
 };

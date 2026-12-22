@@ -10,7 +10,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Production releases
 
-- Multiple chats may deploy this project. Before creating a production deployment, resolve the currently active `ck-recycle.vercel.app` deployment again and build from that exact source. Abort and rebase if the active deployment changed while preparing the release. Never deploy an older `.local` release snapshot without merging intervening production changes.
+- Production releases must use `.github/workflows/deploy-production.yml`, triggered only after all `CI` jobs pass for a push to `feat/receiving-app`. Push changes and monitor CI and deployment; do not deploy or promote local snapshots with the Vercel CLI/API as a normal release path. See `docs/GITHUB-VERCEL-DEPLOYMENT.md`.
+- Multiple chats may change this project. Before preparing a release, compare the currently active `ck-recycle.vercel.app` deployment with its `meta.validatedGitCommit`. Import any intervening production changes into Git first. The deployment workflow rejects untracked production, mismatched source, stale commits and production changes during a build. Do not weaken these checks to bypass a failed release.
 - Preserve the receipt list draft-delete action at the right end of desktop rows (and at the bottom right on mobile). Check the live CSS for the `.receipt-list-entry` action column and `.draft-delete` no-wrap styling after promotion, alongside checks for the feature being released.
 
 <!-- BEGIN:nextjs-agent-upgrade -->

@@ -22,6 +22,7 @@ export default function ReceiptPrint({
   image?: boolean;
 }) {
   const { bank, current } = printBank(r, supplier);
+  const hasVat = r.body.vatMode !== "none";
   const style = {
     "--receipt-width": settings.paperWidth === "58" ? "50mm" : "72mm",
     "--receipt-font": { small: "11px", normal: "12px", large: "14px" }[
@@ -78,7 +79,7 @@ export default function ReceiptPrint({
           ["รวมรายการ", r.totals.subtotal],
           ["ส่วนลด", r.totals.discount],
           ["ยอดรวม", r.totals.taxable],
-          ["VAT", r.totals.vat],
+          ...(hasVat ? [["VAT", r.totals.vat]] : []),
           ["ยอดสุทธิ (บาท)", r.totals.total],
         ].map(([label, value]) => (
           <div key={label}>
@@ -87,14 +88,9 @@ export default function ReceiptPrint({
           </div>
         ))}
       </dl>
-      <p>
-        ราคา
-        {r.body.vatMode === "inclusive"
-          ? "รวม VAT"
-          : r.body.vatMode === "exclusive"
-            ? "ไม่รวม VAT"
-            : "ไม่คิด VAT"}
-      </p>
+      {hasVat && (
+        <p>ราคา{r.body.vatMode === "inclusive" ? "รวม VAT" : "ไม่รวม VAT"}</p>
+      )}
       {r.body.notes && <p>หมายเหตุ: {r.body.notes}</p>}
       {settings.showBank && bank && (
         <div className="print-bank">

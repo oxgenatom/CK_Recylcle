@@ -13,6 +13,7 @@ import {
   mockSuppliers,
 } from "../lib/flowaccount/core";
 import type { Receipt } from "../lib/model";
+import { calculate } from "../lib/money";
 
 const receipt: Receipt = {
   id: "test-draft-id",
@@ -143,6 +144,47 @@ test("Thai Buddhist dates and the total label render consistently on bills, prev
     assert.ok(html.includes(dated.body.reference));
   }
   assert.equal(JSON.stringify(dated), original);
+});
+
+test("VAT-free bills omit all VAT labels in print, previews and saved images while preserving totals", () => {
+  const original = JSON.stringify(receipt);
+  for (const mode of [{}, { preview: true }, { image: true }]) {
+    const html = renderToStaticMarkup(
+      createElement(ReceiptPrint, { receipt, ...mode }),
+    );
+    assert.doesNotMatch(html, /VAT/i);
+    for (const [label, value] of [
+      ["รวมรายการ", "8.50"],
+      ["ส่วนลด", "0.00"],
+      ["ยอดรวม", "8.50"],
+      ["ยอดสุทธิ (บาท)", "8.50"],
+    ])
+      assert.ok(html.includes(`<dt>${label}</dt><dd>${value}</dd>`));
+  }
+  assert.equal(JSON.stringify(receipt), original);
+});
+
+test("VAT-inclusive and exclusive bills retain the VAT row and correct price note in every output", () => {
+  for (const vatMode of ["inclusive", "exclusive"] as const) {
+    const body = {
+      ...receipt.body,
+      vatMode,
+      items: receipt.body.items.map((item) => ({ ...item, price: "107.00" })),
+    };
+    const taxed = { ...receipt, body, totals: calculate(body) };
+    const expected = vatMode === "inclusive"
+      ? { taxable: "100.00", vat: "7.00", total: "107.00", note: "ราคารวม VAT" }
+      : { taxable: "107.00", vat: "7.49", total: "114.49", note: "ราคาไม่รวม VAT" };
+    for (const mode of [{}, { preview: true }, { image: true }]) {
+      const html = renderToStaticMarkup(
+        createElement(ReceiptPrint, { receipt: taxed, ...mode }),
+      );
+      assert.ok(html.includes(`<dt>ยอดรวม</dt><dd>${expected.taxable}</dd>`));
+      assert.ok(html.includes(`<dt>VAT</dt><dd>${expected.vat}</dd>`));
+      assert.ok(html.includes(`<dt>ยอดสุทธิ (บาท)</dt><dd>${expected.total}</dd>`));
+      assert.ok(html.includes(`<p>${expected.note}</p>`));
+    }
+  }
 });
 
 test("contact phone imports both supported phone fields without showing undefined", () => {

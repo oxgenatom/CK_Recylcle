@@ -44,6 +44,7 @@ test("date style previews and persists, then formats existing bills and exports 
       /วันที่: \d{1,2} [ก-๙]+ \d{4}/,
     );
     await expect(page.locator(".receipt-preview dl")).toContainText("ยอดรวม");
+    await expect(page.locator(".receipt-preview")).not.toContainText(/VAT/i);
     await page
       .getByRole("button", { name: "บันทึกการตั้งค่า", exact: true })
       .click();
@@ -66,6 +67,8 @@ test("date style previews and persists, then formats existing bills and exports 
     await expect(sheet).toContainText("วันที่: 11 ธันวาคม 2569");
     await expect(sheet.locator("dl")).toContainText("ยอดรวม");
     await expect(sheet).not.toContainText("ฐานภาษี");
+    await expect(sheet).not.toContainText(/VAT/i);
+    await expect(page.locator(".receipt-image-sheet")).not.toContainText(/VAT/i);
     const save = page.getByRole("button", {
       name: "บันทึกรูปภาพ",
       exact: true,
@@ -79,6 +82,7 @@ test("date style previews and persists, then formats existing bills and exports 
     await page.emulateMedia({ media: "print" });
     await expect(sheet).toBeVisible();
     await expect(sheet).toContainText("11 ธันวาคม 2569");
+    await expect(sheet).not.toContainText(/VAT/i);
     await page.emulateMedia({ media: "screen" });
     const unchanged = await (
       await page.request.get("/api/receipts/" + receipt.id)

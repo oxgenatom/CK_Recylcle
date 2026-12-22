@@ -268,8 +268,10 @@ export async function save(
   const c = await db().connect();
   try {
     await c.query("BEGIN");
+    // Settings changes take the company row exclusively, so each new bill uses
+    // one committed prefix while its existing daily counter continues unchanged.
+    await c.query("SELECT id FROM companies WHERE id=$1 FOR SHARE", [a.company]);
     if(multiTenantEnabled()&&mode()==='live') {
-      await c.query("SELECT id FROM companies WHERE id=$1 FOR SHARE",[a.company]);
       const current=await loadCompanyFlowScope(a.company,process.env,c);
       if(current.FLOW_ENVIRONMENT!==environment||b.catalogEnvironment!==environment)throw new HttpError(409,"สภาพแวดล้อมเปลี่ยนแล้ว กรุณาเปิดหน้าใหม่");
     }
@@ -298,6 +300,10 @@ export async function save(
         ],
       );
     } else {
+      const printSettings = await c.query(
+        "SELECT settings->>'referencePrefix' AS prefix FROM receipt_print_settings WHERE company_id=$1 AND mode=$2 AND environment=$3 FOR SHARE",
+        [a.company, mode(), environment],
+      );
       const sequence = await c.query(
         `INSERT INTO receipt_reference_counters(company_id,mode,environment,receipt_date,last_number)
          VALUES($1,$2,$3,$4,1)
@@ -306,7 +312,7 @@ export async function save(
          RETURNING last_number`,
         [a.company, mode(), environment, b.date],
       );
-      b.reference = receiptReference(b.date, sequence.rows[0].last_number);
+      b.reference = receiptReference(b.date, sequence.rows[0].last_number, printSettings.rows[0]?.prefix ?? "CK");
       r = await c.query(
         "INSERT INTO receiving_documents(id,company_id,body,totals,subtotal,vat,total,created_by,updated_by,mode) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$8,$9) RETURNING *",
         [

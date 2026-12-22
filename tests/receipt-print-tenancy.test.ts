@@ -29,7 +29,9 @@ test("receipt settings and Flow company header stay isolated across active compa
     const b = { id: await identity("receipt-company-b"), company: second.companyId, role: "admin" as const };
     const initial = await getReceiptPrintSettings(a);
     assert.equal(initial.settings.companyName, "Company A");
-    await saveReceiptPrintSettings(a, { ...initial.settings, headerText: "Header A" }, 0);
+    await saveReceiptPrintSettings(a, { ...initial.settings, headerText: "Header A", referencePrefix: "ME" }, 0);
+    assert.equal((await getReceiptPrintSettings(a)).settings.referencePrefix, "ME");
+    assert.equal((await getReceiptPrintSettings(b)).settings.referencePrefix, "CK");
     assert.equal((await getReceiptPrintSettings(a)).settings.headerText, "Header A");
     assert.equal((await getReceiptPrintSettings(b)).settings.headerText, "");
     assert.equal((await getReceiptPrintSettings(b)).settings.companyName, "Company B");
@@ -56,11 +58,13 @@ test("receipt settings and Flow company header stay isolated across active compa
     fail = true;
     await assert.rejects(fetchCompanyHeader(a.company), /ดึงข้อมูลบริษัทจาก FlowAccount ไม่สำเร็จ/);
     assert.equal((await getReceiptPrintSettings(a)).version, 0, "mock and production settings are separate");
-    await saveReceiptPrintSettings(a, { ...initial.settings, headerText: "Production A" }, 0);
+    await saveReceiptPrintSettings(a, { ...initial.settings, headerText: "Production A", referencePrefix: "PROD" }, 0);
     await query("UPDATE companies SET flow_environment='sandbox' WHERE id=$1", [a.company]);
     assert.equal((await getReceiptPrintSettings(a)).version, 0);
+    assert.equal((await getReceiptPrintSettings(a)).settings.referencePrefix, "CK");
     await query("UPDATE companies SET flow_environment='production' WHERE id=$1", [a.company]);
     assert.equal((await getReceiptPrintSettings(a)).settings.headerText, "Production A");
+    assert.equal((await getReceiptPrintSettings(a)).settings.referencePrefix, "PROD");
     await query("UPDATE tenant_memberships SET status='suspended' WHERE identity=$1", [a.id]);
     await assert.rejects(saveReceiptPrintSettings(a, initial.settings, 1), /ถูกยกเลิก/);
   } finally {

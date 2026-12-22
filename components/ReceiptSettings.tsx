@@ -7,7 +7,10 @@ import {
   type ReceiptPrintConfiguration,
   type ReceiptPrintSettings,
 } from "@/lib/receipt-print-settings";
-import { receiptReference } from "@/lib/reference";
+import {
+  receiptReference,
+  receiptReferencePrefixSchema,
+} from "@/lib/reference";
 import type { Receipt } from "@/lib/model";
 import type { CompanyHeaderImport } from "@/lib/flowaccount/company-info";
 import styles from "./receipt-settings.module.css";
@@ -29,6 +32,9 @@ async function requestSettings(
 }
 
 function sampleReceipt(settings: ReceiptPrintSettings): Receipt {
+  const prefix = receiptReferencePrefixSchema.safeParse(
+    settings.referencePrefix,
+  );
   const date = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Bangkok",
     year: "numeric",
@@ -60,7 +66,7 @@ function sampleReceipt(settings: ReceiptPrintSettings): Receipt {
       buyer: "พนักงานตัวอย่าง",
       customerPhone: "081-234-5678",
       date,
-      reference: receiptReference(date, 1),
+      reference: receiptReference(date, 1, prefix.success ? prefix.data : "CK"),
       notes: "",
       warehouse: "",
       po: "",
@@ -396,8 +402,8 @@ export default function ReceiptSettings() {
                   <div className={styles.sectionHeading}>
                     <span>02</span>
                     <div>
-                      <h2>หัวข้อเลขอ้างอิง</h2>
-                      <p>ตั้งชื่อหัวข้อบนเอกสารให้เหมาะกับบริษัท</p>
+                      <h2>เลขเอกสารและหัวข้ออ้างอิง</h2>
+                      <p>กำหนดคำนำหน้าเลขเอกสารและชื่อหัวข้อของบริษัท</p>
                     </div>
                   </div>
                   <label>
@@ -409,9 +415,30 @@ export default function ReceiptSettings() {
                       onChange={(e) => change("referenceLabel", e.target.value)}
                     />
                   </label>
+                  <label>
+                    คำนำหน้าเลขเอกสาร
+                    <input
+                      required
+                      maxLength={20}
+                      pattern="[A-Za-z0-9ก-๙]+(?:(?:-|_)[A-Za-z0-9ก-๙]+)*"
+                      title="ใช้ตัวอักษรไทย อังกฤษ ตัวเลข ขีดกลางหรือขีดล่าง โดยเริ่มและจบด้วยตัวอักษรหรือตัวเลข"
+                      placeholder="เช่น CK หรือ ME"
+                      spellCheck={false}
+                      aria-describedby="reference-prefix-hint"
+                      value={settings.referencePrefix}
+                      onChange={(e) =>
+                        change("referencePrefix", e.target.value)
+                      }
+                    />
+                  </label>
+                  <p id="reference-prefix-hint" className={styles.hint}>
+                    เช่น ME-20261222-01 ·
+                    ใช้กับบิลที่สร้างใหม่หลังบันทึกเท่านั้น เลขบิลเดิมคงเดิม
+                    และลำดับประจำวันรันต่อโดยไม่เริ่มใหม่
+                  </p>
                   <p className={styles.hint}>
-                    เปลี่ยนเฉพาะข้อความหัวข้อ
-                    ใช้เลขอ้างอิงและการรันเลขเดิมของระบบ
+                    ใช้ตัวอักษรไทย อังกฤษ ตัวเลข ขีดกลางหรือขีดล่าง ไม่เกิน 20
+                    ตัว ไม่ต้องใส่ขีดท้าย ระบบเติมวันที่และลำดับให้อัตโนมัติ
                   </p>
                 </section>
                 <section className={styles.card}>
@@ -516,8 +543,9 @@ export default function ReceiptSettings() {
                 </div>
               )}
               <p className={styles.hint}>
-                รูปแบบที่บันทึกจะใช้เมื่อพิมพ์บิลทั้งใหม่และเดิม
-                ข้อมูลรายการและยอดเงินของบิลเดิมคงเดิม
+                หัวบิล ท้ายบิล และรูปแบบกระดาษใช้เมื่อพิมพ์บิลทั้งใหม่และเดิม
+                คำนำหน้าเลขเอกสารใช้เฉพาะบิลใหม่
+                เลขเอกสารและยอดเงินของบิลเดิมคงเดิม
               </p>
             </form>
             <aside className={styles.preview} aria-label="ตัวอย่างรูปแบบบิล">

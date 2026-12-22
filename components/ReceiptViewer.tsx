@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Receipt } from "@/lib/model";
 import type { ReceiptPrintSettings } from "@/lib/receipt-print-settings";
 import ReceiptPrint from "./ReceiptPrint";
+import ReceiptExportActions from "./ReceiptExportActions";
 import { paymentApi } from "./payments/PaymentApp";
 import styles from "./receipt-viewer.module.css";
 
@@ -74,6 +75,7 @@ export default function ReceiptViewer({
         >
           พิมพ์ใบรับสินค้า
         </button>
+        {receipt && settings && !error && <ReceiptExportActions receipt={receipt} settings={settings} disabled={printing} />}
       </div>
       {error ? (
         <div className={styles.notice}>

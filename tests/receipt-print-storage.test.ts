@@ -56,12 +56,14 @@ test("company print settings persist, protect concurrent changes, isolate enviro
   try {
     const initial = await getReceiptPrintSettings(admin);
     assert.equal(initial.version, 0);
+    assert.equal(initial.settings.referencePrefix, "CK");
     const old = await save(editor, raw);
     assert.equal(old.body.reference, "CK-20261222-01");
     assert.equal(old.body.customerPhone, "02-123-4567");
     const custom = {
       ...initial.settings,
       referenceLabel: "เลขที่ใบรับสินค้า",
+      referencePrefix: "ME",
       headerText: "ที่อยู่\nเบอร์โทร",
       footerText: "ขอบคุณ",
     };
@@ -93,7 +95,7 @@ test("company print settings persist, protect concurrent changes, isolate enviro
       1,
     );
     const fresh = await save(editor, { ...raw, customerPhone: "" });
-    assert.equal(fresh.body.reference, "CK-20261222-02");
+    assert.equal(fresh.body.reference, "ME-20261222-02");
     assert.equal(fresh.body.customerPhone, "");
     const updated = await save(
       editor,
@@ -105,9 +107,36 @@ test("company print settings persist, protect concurrent changes, isolate enviro
     assert.equal(updated.body.customerPhone, "0899999999");
     const parallel = await Promise.all([save(editor, raw), save(editor, raw)]);
     assert.deepEqual(parallel.map((r) => r.body.reference).sort(), [
-      "CK-20261222-03",
-      "CK-20261222-04",
+      "ME-20261222-03",
+      "ME-20261222-04",
     ]);
+    await db().query(
+      "INSERT INTO memberships(identity,company_id,role) VALUES('editor','other','editor')",
+    );
+    assert.equal(
+      (await save({ ...editor, company: "other" }, raw)).body.reference,
+      "CK-20261222-01",
+    );
+    await saveReceiptPrintSettings(
+      admin,
+      { ...custom, referencePrefix: "CK" },
+      2,
+    );
+    assert.equal(
+      (await save(editor, raw)).body.reference,
+      "CK-20261222-05",
+      "switching prefixes does not reset the daily counter",
+    );
+    await db().query(
+      "UPDATE receipt_print_settings SET settings=settings-'referencePrefix' WHERE company_id=$1",
+      [admin.company],
+    );
+    assert.equal(
+      (await getReceiptPrintSettings(admin)).settings.referencePrefix,
+      "CK",
+      "legacy JSON settings receive the default without a migration",
+    );
+    assert.equal((await save(editor, raw)).body.reference, "CK-20261222-06");
     process.env.FLOW_MODE = "live";
     assert.equal((await getReceiptPrintSettings(admin)).version, 0);
     process.env.FLOW_MODE = "mock";
@@ -115,7 +144,7 @@ test("company print settings persist, protect concurrent changes, isolate enviro
       "UPDATE memberships SET active=false WHERE identity='admin'",
     );
     await assert.rejects(
-      saveReceiptPrintSettings(admin, custom, 2),
+      saveReceiptPrintSettings(admin, custom, 3),
       /ถูกยกเลิก/,
     );
   } finally {

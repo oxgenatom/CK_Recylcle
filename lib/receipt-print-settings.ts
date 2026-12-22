@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { receiptReferencePrefixSchema } from "./reference";
 
 export const receiptPrintSettingsSchema = z
   .object({
@@ -6,6 +7,7 @@ export const receiptPrintSettingsSchema = z
     documentTitle: z.string().trim().min(1).max(80),
     headerText: z.string().trim().max(1000),
     referenceLabel: z.string().trim().min(1).max(50),
+    referencePrefix: receiptReferencePrefixSchema.default("CK"),
     footerText: z.string().trim().max(1000),
     paperWidth: z.enum(["58", "80"]),
     fontSize: z.enum(["small", "normal", "large"]),
@@ -24,6 +26,7 @@ export const defaultReceiptPrintSettings: ReceiptPrintSettings = {
   documentTitle: "ใบรับสินค้า",
   headerText: "",
   referenceLabel: "เลขที่เอกสาร",
+  referencePrefix: "CK",
   footerText: "",
   paperWidth: "80",
   fontSize: "normal",

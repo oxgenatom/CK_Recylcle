@@ -12,11 +12,13 @@ export default function ReceiptPrint({
   supplier,
   settings = defaultReceiptPrintSettings,
   preview = false,
+  image = false,
 }: {
   receipt: Receipt;
   supplier?: Supplier;
   settings?: ReceiptPrintSettings;
   preview?: boolean;
+  image?: boolean;
 }) {
   const { bank, current } = printBank(r, supplier);
   const style = {
@@ -27,7 +29,7 @@ export default function ReceiptPrint({
   } as CSSProperties;
   return (
     <section
-      className={`receipt80 receipt-sheet${preview ? " receipt-preview" : ""}`}
+      className={`${image ? "receipt-image-sheet" : "receipt80"} receipt-sheet${preview || image ? " receipt-preview" : ""}`}
       style={style}
       aria-label={`ใบรับสินค้าสำหรับพิมพ์ ${settings.paperWidth} มม.`}
     >

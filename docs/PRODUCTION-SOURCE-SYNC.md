@@ -1,8 +1,12 @@
 # Production source baseline — 22 December 2026
 
-The main checkout was reconciled with the exact active source of https://ck-recycle.vercel.app, deployment `dpl_DUGjL2uhfBav1DxS4nMebzKeVEoh`. This records already deployed work; it does not publish another deployment.
+The main checkout and GitHub default branch `feat/receiving-app` were reconciled with https://ck-recycle.vercel.app, deployment `dpl_9WBTAMSwGEqjgXCY4EwiuxZqehpe` (297 source files). This records already deployed work; it does not publish another deployment.
 
-All application code, routes, styles, migrations, dependencies, build configuration and deployed tests were copied from that deployment and verified by file hash. Source hashes and explicit documentation exceptions are recorded in [production-source-manifest.json](production-source-manifest.json). Local release reports and the existing AGENTS.md production-release rules are retained. Git ignore rules and this baseline record are repository housekeeping files.
+Application code, routes, styles, migrations, dependencies and production configuration match deployment bytes. Source hashes and explicit repository exceptions are recorded in [production-source-manifest.json](production-source-manifest.json). Local release reports and AGENTS.md production-release rules are retained. Git ignore rules and this baseline record are repository housekeeping files.
+
+The missing production changes were receipt PNG export/native sharing and configurable reference prefixes. Their components, dependency lockfile, service changes, tests and documentation were imported. Existing home navigation, company scoping, payment corrections and bill-only FlowAccount remarks sync remain included.
+
+Six validated CI/fixture repairs remain newer than deployment copies: `.github/workflows/ci.yml`, `playwright.config.ts`, `playwright.flowaccount.config.ts`, `playwright.recovery.config.ts`, `scripts/mock-server.ts` and `tests/e2e/receiving.spec.ts`. They select correct fixtures, use Chromium by default in CI and keep interrupted-submission fixtures valid. Their deployment copies were checked against the prior baseline to confirm no intervening engineering change was lost. Replacing them would restore known CI failures.
 
 The downloaded FlowAccount OpenAPI reference (`docs/flowaccount.openapi.yml`) remains ignored under the existing repository policy. Its local copy matches production and is recorded in the manifest; application code does not depend on this reference file at runtime.
 
@@ -10,9 +14,9 @@ The baseline includes returned-payment bank corrections, bill-only FlowAccount r
 
 ## Preserved local work
 
-Before replacing any file, all tracked and non-ignored untracked source files were backed up with hashes. Existing Git history was saved in a verified bundle, alongside staged and unstaged binary patches and the original status. Backup location: `D:/work/ck-main-production-sync-20261222` (`before/`, `plan.json`, `repository-before.bundle`, `staged.patch`, `unstaged.patch`). Ignored local credentials, Vercel linkage and local data were left in place.
+Before replacing files in this reconciliation, tracked and non-ignored source files were backed up with hashes, binary patches and a Git bundle at `D:/work/ck-github-production-sync-20261222`. No files needed archiving in this round. Ignored credentials, Vercel linkage and local data remain in place. Previous cleanup evidence is at `D:/work/ck-main-production-sync-20261222`.
 
-Six files absent from production were archived in that backup and removed from the active checkout:
+During that earlier cleanup, six files absent from production were archived and removed from the active checkout:
 
 - `Dockerfile.line-worker`: historical local worker packaging, absent from the deployed web source.
 - `lib/flowaccount/catalog-comparison.ts` and its test: the production implementation compares snapshots directly in receipts.ts.

@@ -1,5 +1,6 @@
 "use client";
 import ReceiptPrint from "./ReceiptPrint";
+import ReceiptExportActions from "./ReceiptExportActions";
 import type { ReceiptPrintSettings } from "@/lib/receipt-print-settings";
 import DailyReport from "./DailyReport";
 import Decimal from "decimal.js";
@@ -1166,6 +1167,7 @@ export default function Workspace() {
                       🖨 พิมพ์
                     </button>
                   )}
+                  {selected && printSettings && <ReceiptExportActions receipt={selected} settings={printSettings} supplier={suppliers.find(s => s.id === selected.body.supplierId)} disabled={dirty || busy} />}
                   <button
                     disabled={busy || !editable}
                     onClick={() =>

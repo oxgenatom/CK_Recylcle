@@ -37,6 +37,7 @@
   "dependencies": {
     "ck-gmail-smtp": "npm:nodemailer@10.6.7",
     "decimal.js": "^10.6.0",
+    "html-to-image": "1.11.13",
     "next": "^16.5.0",
     "next-auth": "4.24.15",
     "pg": "^8.16.3",

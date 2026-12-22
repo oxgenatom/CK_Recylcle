@@ -1,0 +1,103 @@
+.buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.buttons button,
+.dialog button {
+  width: auto;
+  min-height: 40px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid #cddbd4;
+  border-radius: 8px;
+  background: #fff;
+  color: #205842;
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.buttons button:disabled,
+.dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.buttons button:focus-visible,
+.dialog button:focus-visible {
+  outline: 2px solid #39875e;
+  outline-offset: 2px;
+}
+.capture {
+  position: fixed;
+  top: 0;
+  left: -20000px;
+  z-index: -1;
+  pointer-events: none;
+}
+.frame {
+  display: block;
+  width: max-content;
+  padding: 12px;
+  background: #fff;
+  color: #000;
+}
+.dialog {
+  width: min(94vw, 500px);
+  max-height: 88dvh;
+  border: 1px solid #dce5df;
+  border-radius: 14px;
+  padding: 18px;
+  color: #213c35;
+  background: #f7faf8;
+}
+.dialog::backdrop {
+  background: #142b2480;
+}
+.dialogHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.dialog p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.dialog img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.dialogActions button {
+  width: 100%;
+  background: #286449;
+  border-color: #286449;
+  color: white;
+}
+.dialogActions button + button {
+  background: white;
+  color: #286449;
+}
+.dialog .hint {
+  color: #657b6e;
+  font-size: 12px;
+}
+@media print {
+  .buttons,
+  .capture,
+  .dialog {
+    display: none !important;
+  }
+}

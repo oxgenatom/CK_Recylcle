@@ -1,4 +1,5 @@
 import "server-only";
+import { multiTenantEnabled } from "./tenancy-config";
 import { randomUUID } from "node:crypto";
 import { db } from "./db";
 import { hashPassword, verifyPassword, validPassword } from "./passwords";
@@ -12,7 +13,7 @@ export const accountInput = z.object({
     .regex(/^[a-z0-9._-]{3,40}$/),
   displayName: z.string().trim().min(1).max(100),
   password: z.string().refine(validPassword),
-  role: z.enum(["editor", "sender", "admin"]),
+  role: z.enum(["viewer", "editor", "sender", "admin"]),
 });
 export async function passwordLogin(username: string, password: string) {
   await verifyRuntimeTarget(db());
@@ -28,10 +29,9 @@ export async function passwordLogin(username: string, password: string) {
     [username],
   );
   if (budget.rows[0].attempts > 5) return null;
-  const { rows } = await db().query(
-    "SELECT a.*,m.active FROM password_accounts a JOIN memberships m ON m.identity=a.identity AND m.company_id=a.company_id WHERE a.username=$1 AND a.company_id=$2",
-    [username, process.env.APP_COMPANY_ID],
-  );
+  const { rows } = multiTenantEnabled()
+    ? await db().query("SELECT a.*,true AS active FROM password_accounts a JOIN profiles p ON p.identity=a.identity WHERE a.username=$1 AND p.status='active' AND EXISTS(SELECT 1 FROM tenant_memberships tm JOIN tenants t ON t.id=tm.tenant_id WHERE tm.identity=a.identity AND tm.status='active' AND t.status='active')",[username])
+    : await db().query("SELECT a.*,m.active FROM password_accounts a JOIN memberships m ON m.identity=a.identity AND m.company_id=a.company_id WHERE a.username=$1 AND a.company_id=$2",[username,process.env.APP_COMPANY_ID]);
   const a = rows[0];
   const fallback = "scrypt$" + "0".repeat(48) + "$" + "0".repeat(128);
   const ok = await verifyPassword(password, a?.password_hash || fallback);

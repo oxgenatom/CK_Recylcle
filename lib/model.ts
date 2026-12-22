@@ -5,6 +5,7 @@ const decimal = z
 export const draftSchema = z.object({
   supplierId: z.string().min(1),
   buyer: z.string().trim().min(1).max(100),
+  customerPhone: z.string().trim().max(50).optional(),
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -23,7 +24,7 @@ export const draftSchema = z.object({
   }).optional(),
   warehouse: z.string().max(100),
   po: z.string().max(100),
-  vatMode: z.enum(["exclusive", "inclusive", "none"]),
+  vatMode: z.enum(["exclusive", "inclusive", "none"]).default("none"),
   discount: decimal,
   items: z
     .array(
@@ -38,6 +39,7 @@ export const draftSchema = z.object({
 });
 export type Draft = z.infer<typeof draftSchema>;
 export type Supplier = {
+  phone?: string;
   bank?: Draft["bank"];
   id: string;
   name: string;
@@ -57,15 +59,18 @@ export type Product = {
   unit: string;
   price: string;
   type: number;
-  vatType: number;
+  vatType: number | null;
 };
 export type Snapshot = Omit<Draft, "items"> & {
   catalogEnvironment?: string;
+  companyName?: string;
   supplier: Supplier;
   items: (Draft["items"][number] & { product: Product })[];
 };
 export type Status = "draft" | "pending_review" | "approved" | "submitting" | "synced" | "failed" | "unknown";
 export type Receipt = {
+  payment_request?: { id: string; status: string; paymentNo: string } | null;
+  auto_payment_job?: { state: string; errorCode: string | null } | null;
   id: string;
   submission_job?: {status: string; draft_version: number; error_code?: string} | null;
   version: number;
@@ -74,6 +79,10 @@ export type Receipt = {
   totals: Totals;
   flow_id: string | null;
   flow_number: string | null;
+  flow_document_status?: "active" | "cancelled" | "deleted" | null;
+  flow_status_name?: string | null;
+  flow_checked_at?: string | null;
+  flow_connection_key?: string | null;
   mode: string;
   updated_at: string;
   created_by: string;
@@ -90,7 +99,7 @@ export type Totals = {
 export type Actor = {
   id: string;
   company: string;
-  role: "editor" | "sender" | "admin";
+  role: "viewer" | "editor" | "sender" | "admin";
   canReview?: boolean;
   canApprove?: boolean;
   authExpiresAt?: string;

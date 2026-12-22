@@ -1,0 +1,22 @@
+import { test, expect } from "@playwright/test";
+test("supplier suggestions, default no VAT and successful submission returns home", async ({ page }) => {
+  const csrf = await (await page.request.get("/api/auth/csrf")).json();
+  await page.request.post("/api/auth/callback/credentials", { form: { csrfToken: csrf.csrfToken, user: "mock-user", callbackUrl: "/", json: "true" } });
+  await page.goto("/");
+  await page.getByRole("button", { name: "＋ สร้างใบรับสินค้า" }).click();
+  await page.getByLabel("ค้นหาผู้จำหน่าย", { exact: true }).fill("รีไซเคิลตัวอย่าง");
+  await page.locator(".supplier-suggestions").getByRole("button").click();
+  await expect(page.getByLabel("ผู้จำหน่าย", { exact: true })).toHaveValue("101");
+  await expect(page.getByLabel("รูปแบบ VAT", { exact: true })).toHaveValue("none");
+  await page.getByRole("button", { name: /กระดาษรีไซเคิล ＋/ }).click();
+  await page.getByRole("button", { name: "ตรวจทาน / ส่งเข้า FlowAccount →", exact: true }).click();
+  await page.getByRole("button", { name: "ส่งเข้า FlowAccount (จำลอง)", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "รายการใบรับสินค้า", exact: true })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("ส่งเข้า FlowAccount สำเร็จ");
+  await expect(page.getByRole("button", { name: "ส่งเข้า FlowAccount (จำลอง)", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Report · รายงาน", exact: true }).click();
+  await expect(page.getByRole("button", { name: "พิมพ์รายงานจบวัน" })).toBeEnabled();
+  await page.emulateMedia({ media: "print" });
+  await page.screenshot({ path: `test-results/daily-print-${test.info().project.name}.png`, fullPage: true });
+  expect(await page.locator(".daily-report").evaluate((el) => getComputedStyle(el).visibility)).toBe("visible");
+});

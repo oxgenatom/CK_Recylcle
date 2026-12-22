@@ -1,22 +1,48 @@
 import type { Receipt, Supplier } from "@/lib/model";
 import { printBank } from "@/lib/print-bank";
 import { formatMoney, formatQuantity } from "@/lib/format-money";
-
-export default function ReceiptPrint({ receipt: r, supplier }: { receipt: Receipt; supplier?: Supplier }) {
+import { excludedFromReport } from "@/lib/receipt-status";
+import type { CSSProperties } from "react";
+import {
+  defaultReceiptPrintSettings,
+  type ReceiptPrintSettings,
+} from "@/lib/receipt-print-settings";
+export default function ReceiptPrint({
+  receipt: r,
+  supplier,
+  settings = defaultReceiptPrintSettings,
+  preview = false,
+}: {
+  receipt: Receipt;
+  supplier?: Supplier;
+  settings?: ReceiptPrintSettings;
+  preview?: boolean;
+}) {
   const { bank, current } = printBank(r, supplier);
+  const style = {
+    "--receipt-width": settings.paperWidth === "58" ? "50mm" : "72mm",
+    "--receipt-font": { small: "11px", normal: "12px", large: "14px" }[
+      settings.fontSize
+    ],
+  } as CSSProperties;
   return (
-    <section className="receipt80" aria-label="ใบรับสินค้าสำหรับพิมพ์ 80 มม.">
-      <h1>CK Recycle</h1>
-      <h2>ใบรับสินค้า</h2>
+    <section
+      className={`receipt80 receipt-sheet${preview ? " receipt-preview" : ""}`}
+      style={style}
+      aria-label={`ใบรับสินค้าสำหรับพิมพ์ ${settings.paperWidth} มม.`}
+    >
+      <h1>{settings.companyName}</h1>
+      {settings.headerText && (
+        <p className="print-header">{settings.headerText}</p>
+      )}
+      <h2>{settings.documentTitle}</h2>
+      {excludedFromReport(r) && (
+        <p>
+          <strong>เอกสารยกเลิก/ลบแล้ว · ไม่นับยอดในรายงาน</strong>
+        </p>
+      )}
       <p>
-        {r.flow_number || "ร่าง " + r.id.slice(0, 8)} · {r.status}
-      </p>
-      <p>
-        {r.body.catalogEnvironment === "production"
-          ? "Production"
-          : r.body.catalogEnvironment === "sandbox"
-            ? "Sandbox"
-            : "ข้อมูลจำลอง"}
+        {settings.referenceLabel}: {r.body.reference || "-"}
       </p>
       <p>
         วันที่: {r.body.date}
@@ -25,9 +51,11 @@ export default function ReceiptPrint({ receipt: r, supplier }: { receipt: Receip
         <br />
         {r.body.supplier.address}
         <br />
-        ผู้สั่งซื้อ: {r.body.buyer}
+        เบอร์โทรศัพท์ลูกค้า:{" "}
+        {(r.body.customerPhone ?? r.body.supplier.phone)?.trim() || "-"}
+        <br />
+        ผู้ทำรายการ: {r.body.buyer}
       </p>
-      {r.body.reference && <p>อ้างอิง: {r.body.reference}</p>}
       <hr />
       {r.body.items.map((line, i) => (
         <div className="print-item" key={i}>
@@ -35,7 +63,8 @@ export default function ReceiptPrint({ receipt: r, supplier }: { receipt: Receip
             {i + 1}. {line.product.name}
           </strong>
           <div>
-            {formatQuantity(line.quantity)} {line.product.unit} × {formatMoney(line.price)}
+            {formatQuantity(line.quantity)} {line.product.unit} ×{" "}
+            {formatMoney(line.price)}
             <span>{formatMoney(r.totals.lines[i])}</span>
           </div>
         </div>
@@ -64,21 +93,33 @@ export default function ReceiptPrint({ receipt: r, supplier }: { receipt: Receip
             : "ไม่คิด VAT"}
       </p>
       {r.body.notes && <p>หมายเหตุ: {r.body.notes}</p>}
-      {bank && (
+      {settings.showBank && bank && (
         <div className="print-bank">
           {current && <p>ข้อมูลบัญชีปัจจุบันจาก FlowAccount</p>}
-          {([
-            ["ธนาคาร", bank.name],
-            ["ชื่อบัญชี", bank.accountName],
-            ["เลขที่บัญชี", bank.accountNumber],
-            ["สาขา", bank.branch],
-          ] as const).map(([label, value]) => value && <p key={label}>{label}: {value}</p>)}
+          {(
+            [
+              ["ธนาคาร", bank.name],
+              ["ชื่อบัญชี", bank.accountName],
+              ["เลขที่บัญชี", bank.accountNumber],
+              ["สาขา", bank.branch],
+            ] as const
+          ).map(
+            ([label, value]) =>
+              value && (
+                <p key={label}>
+                  {label}: {value}
+                </p>
+              ),
+          )}
         </div>
       )}
       <hr />
-      <p>ผู้รับสินค้า __________________</p>
+      {settings.showSignature && <p>ผู้รับสินค้า __________________</p>}
+      {settings.footerText && (
+        <p className="print-footer">{settings.footerText}</p>
+      )}
       <p>
-        เอกสารพิมพ์จาก CK Recycle
+        เอกสารพิมพ์จาก Me Recycle
         <br />
         ไม่ใช่ใบกำกับภาษี
       </p>

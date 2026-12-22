@@ -44,6 +44,7 @@ try {
     (await readdir("migrations")).filter((name) => name.endsWith(".sql")).length,
   );
   await run("scripts/member.ts", ["issuer|subject", "admin"]);
+  await run("scripts/check-tenancy.ts");
   assert.equal(
     (await db.query<{ role: string }>("SELECT role FROM memberships")).rows[0]
       .role,

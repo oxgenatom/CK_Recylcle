@@ -12,6 +12,10 @@ export const mockSuppliers: Supplier[] = [
     branchCode: "00000",
     group: 3,
     zip: "10100",
+    phone: "02-123-4567",
+    // Bank fixture is only for the isolated browser suite; ordinary catalog tests
+    // retain their original supplier shape and fresh-catalog comparison behavior.
+    bank: process.env.CK_E2E === "true" ? { name: "ธนาคารทดสอบ", accountName: "เจ้าของบัญชีบิลเดิม", accountNumber: "0012345678", branch: "สาขาทดสอบ" } : undefined,
   },
   {
     id: "102",
@@ -73,6 +77,7 @@ export function mapContacts(rows: Raw[]): Supplier[] {
       branchCode: text(c.contactBranchCode),
       group: Number(c.contactGroup),
       zip: text(c.contactZipCode),
+      phone: text(c.contactNumber).trim() || text(c.contactMobile).trim(),
         bank: contactBank(c),
     }));
 }
@@ -89,6 +94,7 @@ export function mapProducts(rows: Raw[]): Product[] {
       const price = new Decimal(text(u.buyPrice) || "0");
       if (!price.isFinite() || price.isNegative())
         throw new Error("invalid_product_price");
+      const vatType = Number((p.buySettings as Raw)?.vatType ?? NaN);
       return {
         id: text(u.id),
         masterId: text(p.id),
@@ -98,7 +104,7 @@ export function mapProducts(rows: Raw[]): Product[] {
         unit: text(u.unitName),
         price: price.toFixed(4),
         type: Number(p.type),
-        vatType: Number((p.buySettings as Raw)?.vatType),
+        vatType: Number.isInteger(vatType) ? vatType : null,
       };
     });
   });

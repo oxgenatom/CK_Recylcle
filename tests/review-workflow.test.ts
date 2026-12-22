@@ -28,7 +28,7 @@ test('transactional review, self approval, invalidation, stale version, revoke a
   const editor={id:'editor',company:'review-test',role:'editor' as const};
   const approver={...editor,id:'approver',canReview:true,canApprove:true};
   const sender={...editor,id:'sender',role:'sender' as const};
-  const raw={supplierId:'101',buyer:'fixture',date:'2026-10-11',reference:'',notes:'',warehouse:'',po:'',vatMode:'exclusive',discount:'0',items:[{productId:'201',quantity:'1',price:'8.50'}]};
+  const raw={supplierId:'101',buyer:'fixture',date:'2026-10-11',reference:'',notes:'',warehouse:'',po:'',vatMode:'exclusive',discount:'0',bank:{name:'ธนาคารทดสอบ',accountName:'บัญชีทดสอบ',accountNumber:'0012345678',branch:''},items:[{productId:'201',quantity:'1',price:'8.50'}]};
   try {
     await assert.rejects(setReviewPermissions(editor,{identity:'approver',canReview:true,canApprove:true,reason:'unauthorized'}),/เฉพาะผู้ดูแล/);
     const admin={...editor,id:'admin',role:'admin' as const};
@@ -37,16 +37,36 @@ test('transactional review, self approval, invalidation, stale version, revoke a
     await setReviewPermissions(admin,{identity:'approver',canReview:true,canApprove:true,reason:'explicit QA grant'});
     assert.equal((await db().query('SELECT reason FROM membership_permission_events')).rows[0].reason,'explicit QA grant');
     let d=await r.save(approver,raw);
+    assert.equal(d.body.reference,'CK-20261011-01');
+    const next=await r.save(approver,raw);
+    assert.equal(next.body.reference,'CK-20261011-02');
+    const tomorrow=await r.save(approver,{...raw,date:'2026-10-12'});
+    assert.equal(tomorrow.body.reference,'CK-20261012-01');
+    await assert.rejects(r.removeDraft(sender,next.id,next.version), /ไม่มีสิทธิ์/);
+    await assert.rejects(r.removeDraft(approver,next.id,next.version+1), /ลบไม่ได้/);
+    await assert.rejects(r.removeDraft({...approver,company:'other'},next.id,next.version), /เพิกถอน|ลบไม่ได้/);
+    assert.deepEqual(await r.removeDraft(approver,next.id,next.version), {deleted:true});
+    await assert.rejects(r.read(approver,next.id), /ไม่พบ/);
+    assert.equal((await r.list(approver,'','')).some(x=>x.id===next.id),false);
+    assert.equal((await r.dailyReport(approver,raw.date)).receipts.some(x=>x.id===next.id),false);
+    await assert.rejects(r.save(approver,raw,next.id,next.version+1), /เปลี่ยนแล้ว/);
+    assert.equal((await db().query("SELECT action FROM audit_events WHERE document_id=$1 ORDER BY id DESC LIMIT 1",[next.id])).rows[0].action,'draft_deleted');
+
+    const parallel=await Promise.all([r.save(approver,raw),r.save(approver,raw)]);
+    assert.deepEqual(parallel.map(x=>x.body.reference).sort(),['CK-20261011-03','CK-20261011-04']);
+    assert.equal(d.body.buyer,'ทิพสุคนธ์ สิงคะกุล');
     const originalHash=submissionHash(d);
     d=await reviewAction(approver,d.id,d.version,'request-review','');
     assert.equal(d.status,'pending_review');
+    await assert.rejects(r.removeDraft(approver,d.id,d.version), /ลบไม่ได้/);
     await assert.rejects(reviewAction({...editor,role:'admin'},d.id,d.version,'approve',''),/ไม่มีสิทธิ์/);
     await assert.rejects(reviewAction(editor,d.id,d.version,'cancel-review',''),/เฉพาะผู้ขอ/);
     const results=await Promise.allSettled([reviewAction(approver,d.id,d.version,'approve','self approval authorized'),reviewAction(approver,d.id,d.version,'approve','duplicate')]);
     assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
     d=await r.read(approver,d.id);assert.equal(d.status,'approved');assert.equal(submissionHash(d),originalHash);
     await assert.rejects(r.save(approver,{...raw,buyer:'stale'},d.id,d.version-1),/เปลี่ยนแล้ว/);
-    d=await r.save(approver,{...raw,buyer:'changed'},d.id,d.version);
+    d=await r.save(approver,{...raw,notes:'changed'},d.id,d.version);
+    assert.equal(d.body.reference,'CK-20261011-01');
     assert.equal(d.status,'draft');assert.notEqual(submissionHash(d),originalHash);
     assert.equal((await db().query('SELECT status FROM draft_reviews WHERE document_id=$1',[d.id])).rows[0].status,'invalidated');
     d=await reviewAction(approver,d.id,d.version,'request-review','');

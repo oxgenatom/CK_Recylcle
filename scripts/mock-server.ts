@@ -10,6 +10,9 @@ import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { readFile, readdir, mkdir } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { mockProducts, mockSuppliers } from "../lib/flowaccount/core";
+import { calculate } from "../lib/money";
+import { hashPassword } from "../lib/passwords";
 const sandbox = process.argv.includes("--sandbox");
 const port = process.env.CK_PORT || "3000";
 if (!/^\d+$/.test(port) || Number(port) < 1024 || Number(port) > 65535)
@@ -30,7 +33,7 @@ if (sandbox) {
   sandboxConfig({ ...process.env, FLOW_API_APPROVED: "true" });
 }
 await mkdir(".local", { recursive: true });
-const test = process.env.CK_E2E === "true";
+const test = process.env.CK_E2E === "true" || process.env.CK_RECOVERY_E2E === "true";
 if (test && (sandbox || catalog)) throw new Error("E2E must use mock");
 const d = await PGlite.create(
   test
@@ -67,7 +70,25 @@ if (catalog)
     "INSERT INTO companies(id,name) VALUES('catalog-company','CK Local Catalog') ON CONFLICT DO NOTHING; INSERT INTO profiles(identity) VALUES('catalog-user') ON CONFLICT DO NOTHING; INSERT INTO memberships(identity,company_id,role) VALUES('catalog-user','catalog-company','editor') ON CONFLICT DO NOTHING;",
   );
 if (test) {
+  // Synthetic password fixtures exist only in the ephemeral CK_E2E mock DB.
+  // They are never created by normal local, catalog, sandbox or hosted starts.
+  for (const fixture of [
+    { identity: "password|test-admin", username: "e2e-password-admin", name: "แอดมินทดสอบรหัสผ่าน", role: "admin", mustChange: false },
+    { identity: "password|test-editor", username: "e2e-password-editor", name: "พนักงานทดสอบรหัสผ่าน", role: "editor", mustChange: true },
+    { identity: "password|line-settings-admin", username: "e2e-line-admin", name: "แอดมินตั้งค่า LINE ทดสอบ", role: "admin", mustChange: false },
+    { identity: "password|line-settings-editor", username: "e2e-line-editor", name: "พนักงานตั้งค่า LINE ทดสอบ", role: "editor", mustChange: false },
+  ]) {
+    await d.query("INSERT INTO profiles(identity,display_name) VALUES($1,$2)", [fixture.identity, fixture.name]);
+    await d.query("INSERT INTO memberships(identity,company_id,role,active) VALUES($1,'mock-company',$2,true)", [fixture.identity, fixture.role]);
+    await d.query("INSERT INTO password_accounts(identity,company_id,username,display_name,password_hash,must_change) VALUES($1,'mock-company',$2,$3,$4,$5)", [fixture.identity, fixture.username, fixture.name, await hashPassword("Synthetic-E2E-Password-2026!"), fixture.mustChange]);
+  }
   await d.exec("INSERT INTO profiles(identity) VALUES('mock-approver'),('mock-reviewer'),('mock-sender'); INSERT INTO memberships(identity,company_id,role,can_review,can_approve) VALUES('mock-approver','mock-company','editor',true,true),('mock-reviewer','mock-company','editor',true,false),('mock-sender','mock-company','sender',false,false)");
+  for (const [dayIndex, date] of ["2026-03-19", "2026-03-20"].entries()) for (const [index, state] of ["active", "cancelled", "deleted"].entries()) {
+    const id = `dddddddd-dddd-4ddd-8ddd-ddddddddddd${dayIndex * 3 + index}`;
+    const body = { supplierId: mockSuppliers[0].id, supplier: mockSuppliers[0], buyer: "ทิพสุคนธ์ สิงคะกุล", date, reference: `STATUS-${state}-${date}`, notes: "E2E fixture only", warehouse: "", po: "", vatMode: "none" as const, discount: "0", catalogEnvironment: "mock", items: [{ productId: mockProducts[0].id, product: mockProducts[0], quantity: "1", price: "8.50" }] };
+    const totals = calculate(body);
+    await d.query("INSERT INTO receiving_documents(id,company_id,body,totals,subtotal,vat,total,mode,created_by,updated_by,status,flow_id,flow_number,flow_document_status) VALUES($1,'mock-company',$2,$3,8.5,0,8.5,'mock','mock-user','mock-user','synced',$4,$5,$6)", [id, JSON.stringify(body), JSON.stringify(totals), `mock-status-${state}-${date}`, `STATUS-${state}-${date}`, state]);
+  }
   const raw = {
     supplierId: "101",
     buyer: "stale test",
@@ -96,7 +117,7 @@ if (test) {
 const server = new PGLiteSocketServer({
   db: d,
   host: "127.0.0.1",
-  port: 54329,
+  port: Number(process.env.CK_TEST_DB_PORT||54329),
   maxConnections: 1,
 });
 await server.start();
@@ -104,7 +125,7 @@ const child = spawn(
   process.execPath,
   [
     "node_modules/next/dist/bin/next",
-    "dev",
+    process.env.CK_TEST_PRODUCTION_SERVER === "true" ? "start" : "dev",
     "--hostname",
     "127.0.0.1",
     "--port",
@@ -114,7 +135,7 @@ const child = spawn(
     stdio: "inherit",
     env: {
       ...process.env,
-      DATABASE_URL: "postgres://postgres@127.0.0.1:54329/postgres",
+      DATABASE_URL: `postgres://postgres@127.0.0.1:${process.env.CK_TEST_DB_PORT||54329}/postgres`,
       DATABASE_CA_BASE64: "",
       DATABASE_TLS_SERVERNAME: "",
       DB_POOL_MAX: "1",
@@ -125,6 +146,7 @@ const child = spawn(
           : "mock-company",
       NEXTAUTH_URL: "http://127.0.0.1:" + port,
       NEXTAUTH_SECRET: randomBytes(32).toString("hex"),
+      ...(test ? { LINE_SETTINGS_ENCRYPTION_KEY: randomBytes(32).toString("base64") } : {}),
       MOCK_LOGIN_ENABLED: sandbox || catalog ? "false" : "true",
       LOCAL_CATALOG_LOGIN_ENABLED: catalog ? "true" : "false",
       FLOW_ENVIRONMENT: production ? "production" : "sandbox",

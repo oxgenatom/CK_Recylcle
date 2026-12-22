@@ -1,9 +1,3 @@
-.local/
-.env*
-.git/
-.vercel/
-.next/
 node_modules/
-test-results/
-playwright-report/
-*.log
+.next/
+.env*

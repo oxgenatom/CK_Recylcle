@@ -1,0 +1,62 @@
+.root {
+  max-width: 1080px;
+  margin: 24px auto;
+  padding: 20px 20px 48px;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 16px 0;
+  border-bottom: 1px solid #d9e6df;
+  margin: 16px 0 24px;
+}
+.tabs button {
+  width: auto;
+  margin: 0;
+  padding: 10px 16px;
+  min-height: 44px;
+  border: 1px solid #ceded3;
+  border-radius: 9px;
+  background: #fff;
+  color: #355747;
+}
+.tabs button[aria-selected="true"] {
+  background: #17664e;
+  color: #fff;
+  border-color: #17664e;
+}
+.tabs button:focus-visible {
+  outline: 3px solid #78b69b;
+  outline-offset: 3px;
+}
+.panel {
+  min-width: 0;
+}
+.panel[hidden] {
+  display: none;
+}
+.panel > form {
+  max-width: 680px;
+}
+.root > button {
+  width: auto;
+  margin-top: 20px;
+}
+.root > p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .root {
+    margin: 12px auto;
+    padding: 16px 14px 36px;
+  }
+  .tabs {
+    gap: 7px;
+  }
+  .tabs button {
+    flex: 1 1 42%;
+    padding: 10px 8px;
+    font-size: 14px;
+  }
+}

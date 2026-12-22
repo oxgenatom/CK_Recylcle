@@ -11,13 +11,13 @@ test('review screen, self approval and reopening preserve approved version on mo
  let d=await(await post(page.request,'/api/receipts',raw)).json();
  d=await(await post(page.request,`/api/receipts/${d.id}/request-review`,{version:d.version})).json();
  await page.goto('/');
- await page.locator('.receipt').filter({hasText:'QA approval fixture'}).first().click();
- await expect(page.locator('.review')).toContainText('QA review');
+ await page.locator('.receipt').filter({hasText:d.body.reference}).first().click();
+ await expect(page.locator('.review')).toContainText('ทิพสุคนธ์ สิงคะกุล');
  await expect(page.locator('.review')).toContainText('9.10');
  await page.getByRole('button',{name:'อนุมัติพร้อมส่ง',exact:true}).click();
  await expect(page.locator('.badge.approved').first()).toContainText('อนุมัติพร้อมส่ง');
  const approved=await(await page.request.get(`/api/receipts/${d.id}`)).json();
- await page.reload();await page.locator('.receipt').filter({hasText:'QA approval fixture'}).first().click();
+ await page.reload();await page.locator('.receipt').filter({hasText:d.body.reference}).first().click();
  await expect(page.locator('.review')).toBeVisible();
  expect((await(await page.request.get(`/api/receipts/${d.id}`)).json()).version).toBe(approved.version);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

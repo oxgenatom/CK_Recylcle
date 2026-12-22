@@ -1,0 +1,27 @@
+import { test,expect } from "@playwright/test";
+test("system operator saves and tests SMTP without reading the secret; tenant admins are denied",async({page,browser},testInfo)=>{
+  await page.goto("/login");await page.getByLabel("ชื่อผู้ใช้",{exact:true}).fill("e2e-password-admin");await page.getByLabel("รหัสผ่าน",{exact:true}).fill("Synthetic-E2E-Password-2026!");
+  await page.getByRole("button",{name:"เข้าสู่ระบบ",exact:true}).click();await page.waitForURL(url=>url.pathname!=="/login");
+  await page.goto("/account");await page.getByRole("tab",{name:"ตั้งค่าอีเมลระบบ",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"ตั้งค่าอีเมลระบบ (SMTP)",exact:true})).toBeVisible();
+  await expect(page.getByLabel("Application Base URL",{exact:true})).toHaveAttribute("readonly","");
+  await page.getByLabel("Username (อีเมล Gmail)",{exact:true}).fill("sender@example.test");
+  await page.getByLabel("System Email (From)",{exact:true}).fill("sender@example.test");
+  const secret=page.getByLabel("Password (App Password)",{exact:true});await secret.fill("abcdefghijklmnop");await expect(secret).toHaveAttribute("type","password");
+  await page.getByRole("button",{name:"บันทึกการตั้งค่า",exact:true}).click();
+  await expect(page.getByRole("status").filter({hasText:"บันทึกการตั้งค่าอีเมลแล้ว"})).toBeVisible();
+  await expect(secret).toHaveValue("");
+  const status=await (await page.request.get("/api/settings/mail")).json();expect(status.passwordConfigured).toBe(true);expect(JSON.stringify(status)).not.toContain("abcdefghijklmnop");expect(status.password).toBeUndefined();
+  await page.getByLabel("อีเมลรับทดสอบ",{exact:true}).fill("operator@example.test");
+  await page.getByRole("button",{name:"ส่งอีเมลทดสอบ",exact:true}).click();
+  await expect(page.getByRole("status").filter({hasText:"ส่งอีเมลทดสอบแล้ว"})).toBeVisible();
+  await page.screenshot({path:'.local/system-smtp-'+testInfo.project.name+'.png',fullPage:true});
+  const other=await browser.newContext();const tenant=await other.newPage();
+  const suffix=testInfo.project.name+Date.now();
+  await tenant.goto("http://127.0.0.1:3047/register");await tenant.getByLabel("ชื่อ Tenant / กลุ่มบริษัท").fill("SMTP boundary "+suffix);await tenant.getByLabel("ชื่อบริษัทแรก").fill("Other company");await tenant.getByLabel("ชื่อผู้สมัคร").fill("Other admin");await tenant.getByLabel("ชื่อผู้ใช้ (a-z, 0-9, จุด หรือขีด)",{exact:true}).fill("smtp-"+suffix);await tenant.getByLabel("รหัสผ่านอย่างน้อย 12 ตัวอักษร").fill("Other-Synthetic-Password!");
+  await tenant.getByRole("button",{name:"สมัครและสร้างบริษัท"}).click();await tenant.waitForURL("**/companies");await tenant.goto("http://127.0.0.1:3047/account");
+  await expect(tenant.getByRole("tab",{name:"ตั้งค่าอีเมลระบบ",exact:true})).toHaveCount(0);
+  expect((await other.request.get("http://127.0.0.1:3047/api/settings/mail")).status()).toBe(403);
+  expect((await other.request.post("http://127.0.0.1:3047/api/settings/mail",{headers:{Origin:"http://127.0.0.1:3047"},data:{}})).status()).toBe(403);
+  await other.close();
+});

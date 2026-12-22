@@ -50,7 +50,8 @@ test("catalog failure shows retry; empty search and multiple units remain usable
     "122.50",
   );
   await page.getByLabel("ราคา 1", { exact: true }).fill("100");
-  await expect(page.locator(".total b")).toHaveText("107.00 ฿");
+  // Current receiving workflow defaults to no VAT; changing price must preserve that selection.
+  await expect(page.locator(".total b")).toHaveText("100.00 ฿");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

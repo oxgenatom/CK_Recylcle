@@ -1,0 +1,1774 @@
+{
+  "schemaVersion": 1,
+  "reconciledAt": "2026-12-22T12:22:39.025Z",
+  "production": {
+    "domain": "ck-recycle.vercel.app",
+    "deployment": "dpl_DUGjL2uhfBav1DxS4nMebzKeVEoh",
+    "url": "ck-recycle-dmss5q61s-oxygenatoms-projects.vercel.app",
+    "sourceFiles": 285
+  },
+  "previousGitHead": "2d5a23a0c2a2a06260e5dd49ac15dab7b857a8ee",
+  "branch": "feat/receiving-app",
+  "backupDirectory": "D:/work/ck-main-production-sync-20261222",
+  "archivedLocalFiles": [
+    "Dockerfile.line-worker",
+    "lib/flowaccount/catalog-comparison.ts",
+    "migrations/017_receipt_print_settings.sql",
+    "tests/catalog-comparison.test.ts",
+    "tests/e2e/admin-background.spec.ts",
+    "tests/purchase-discount.test.ts"
+  ],
+  "documentationExceptions": [
+    "AGENTS.md",
+    "docs/FLOW-BILL-BANK-NOTE-SYNC.md",
+    "docs/PAYMENT-RETURN-ACCOUNT-FIX.md",
+    "docs/PAYMENT-RETURN-BANK-FIX.md",
+    "docs/RECEIPT-PRINT-SETTINGS.md"
+  ],
+  "ignoredReferenceFiles": [
+    "docs/flowaccount.openapi.yml"
+  ],
+  "validation": {
+    "unitTests": {
+      "passed": 150,
+      "failed": 0
+    },
+    "browserTests": {
+      "passed": 14,
+      "failed": 0,
+      "viewports": [
+        390,
+        1024
+      ],
+      "files": [
+        "payment-return.spec.ts",
+        "payment-bill-sync.spec.ts",
+        "payment-source-link.spec.ts"
+      ],
+      "initialAttempt": "Turbopack junction creation denied in sandbox; retry with required local permissions passed"
+    },
+    "migrations": {
+      "passed": true,
+      "count": 22,
+      "repeatRunUnchanged": true,
+      "target": "local ephemeral PGlite"
+    },
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "productionSmoke": "passed",
+    "knownCredentialScan": "passed",
+    "realSandboxWrite": "not completed; data API 504"
+  },
+  "files": [
+    {
+      "path": ".env.example",
+      "productionSha1": "1c9982f43ee66f6c1a87688b93bc11f782d61232",
+      "checkoutSha1": "1c9982f43ee66f6c1a87688b93bc11f782d61232",
+      "scope": "exact-production"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "productionSha1": "f0c5b77742f134beaf7abe72be81257066467445",
+      "checkoutSha1": "f0c5b77742f134beaf7abe72be81257066467445",
+      "scope": "exact-production"
+    },
+    {
+      "path": ".railwayignore",
+      "productionSha1": "c5e0588d480f5564a88f6a4346671635b2522bef",
+      "checkoutSha1": "c5e0588d480f5564a88f6a4346671635b2522bef",
+      "scope": "exact-production"
+    },
+    {
+      "path": ".vercelignore",
+      "productionSha1": "ba6570f30092aca8e3339d2262a4c3235703c063",
+      "checkoutSha1": "ba6570f30092aca8e3339d2262a4c3235703c063",
+      "scope": "exact-production"
+    },
+    {
+      "path": "AGENTS.md",
+      "productionSha1": "f072c62fd719ee3a6919db2aafebe6968cb3b332",
+      "checkoutSha1": "bb99a6a2e6879a15556b435d2de7905229a522e6",
+      "scope": "retained-documentation"
+    },
+    {
+      "path": "Dockerfile.worker",
+      "productionSha1": "0b8f088243689b89ca86544b4a353e3d0612acfa",
+      "checkoutSha1": "0b8f088243689b89ca86544b4a353e3d0612acfa",
+      "scope": "exact-production"
+    },
+    {
+      "path": "PLAN.md",
+      "productionSha1": "299496ef3546fe3b5d7edbdb2efdf27541139abf",
+      "checkoutSha1": "299496ef3546fe3b5d7edbdb2efdf27541139abf",
+      "scope": "exact-production"
+    },
+    {
+      "path": "README.md",
+      "productionSha1": "6dd4730e53a949059175423a403435539d45b20c",
+      "checkoutSha1": "6dd4730e53a949059175423a403435539d45b20c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/account/account.module.css",
+      "productionSha1": "6a9f1d0fe90106209c456888a77c5ed1522b2982",
+      "checkoutSha1": "6a9f1d0fe90106209c456888a77c5ed1522b2982",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/account/page.tsx",
+      "productionSha1": "bd25410601f0c2c7de779c7f298285f721292baa",
+      "checkoutSha1": "bd25410601f0c2c7de779c7f298285f721292baa",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/[...path]/route.ts",
+      "productionSha1": "0c6ee536209e83da510d3b9f0d3a72cd30e92643",
+      "checkoutSha1": "0c6ee536209e83da510d3b9f0d3a72cd30e92643",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/accounts/route.ts",
+      "productionSha1": "108c3d1114054de3bf4187bf5278f388c52a38ad",
+      "checkoutSha1": "108c3d1114054de3bf4187bf5278f388c52a38ad",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/auth/[...nextauth]/route.ts",
+      "productionSha1": "87b9f887c2865f19f5c8fcd78aed3a599b4e2f8a",
+      "checkoutSha1": "87b9f887c2865f19f5c8fcd78aed3a599b4e2f8a",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/line/webhook/route.ts",
+      "productionSha1": "8c3469d4a78b58eb60436c9a6b16804a7c9262b5",
+      "checkoutSha1": "8c3469d4a78b58eb60436c9a6b16804a7c9262b5",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/password-recovery/request/route.ts",
+      "productionSha1": "b1b21dc79445cb7eb5d082d2905aa46fdfb2b552",
+      "checkoutSha1": "b1b21dc79445cb7eb5d082d2905aa46fdfb2b552",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/password-recovery/reset/route.ts",
+      "productionSha1": "7ed828aa1590c4f49ce14ba775e6476e805a2a23",
+      "checkoutSha1": "7ed828aa1590c4f49ce14ba775e6476e805a2a23",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/payments/[id]/[action]/route.ts",
+      "productionSha1": "771fe3860f6f53d6018d718f12800273a21efff5",
+      "checkoutSha1": "771fe3860f6f53d6018d718f12800273a21efff5",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/payments/[id]/attachments/[fileId]/route.ts",
+      "productionSha1": "2a16e58757ef3d4b2710959cb98dc86e239b7488",
+      "checkoutSha1": "2a16e58757ef3d4b2710959cb98dc86e239b7488",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/payments/[id]/attachments/route.ts",
+      "productionSha1": "47513354beb2834bf14825cb903f1ce35774869c",
+      "checkoutSha1": "47513354beb2834bf14825cb903f1ce35774869c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/payments/[id]/route.ts",
+      "productionSha1": "0450c3172b879cd0e579c62bfcfaaf7184cb278c",
+      "checkoutSha1": "0450c3172b879cd0e579c62bfcfaaf7184cb278c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/payments/route.ts",
+      "productionSha1": "c4562b03090567bfa186b69fbc37351447d98c07",
+      "checkoutSha1": "c4562b03090567bfa186b69fbc37351447d98c07",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/payments/source/[sourceDocumentId]/route.ts",
+      "productionSha1": "b59843fdfd85d1099df0cd60d90a14dd5957330d",
+      "checkoutSha1": "b59843fdfd85d1099df0cd60d90a14dd5957330d",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/payments/summary/route.ts",
+      "productionSha1": "915e4dc417072671c874292cd30f03eb0c282589",
+      "checkoutSha1": "915e4dc417072671c874292cd30f03eb0c282589",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/settings/flowaccount/route.ts",
+      "productionSha1": "3936c57496fc3648f07f7213c22d0403293f5c4f",
+      "checkoutSha1": "3936c57496fc3648f07f7213c22d0403293f5c4f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/settings/line/route.ts",
+      "productionSha1": "e3754e2ee2dee1561adc29147271767416ff9c0f",
+      "checkoutSha1": "e3754e2ee2dee1561adc29147271767416ff9c0f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/settings/mail/route.ts",
+      "productionSha1": "27a1a1e50de60689e153543d881e30737bc1382b",
+      "checkoutSha1": "27a1a1e50de60689e153543d881e30737bc1382b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/settings/receipts/company/route.ts",
+      "productionSha1": "8bca5a14499c7d0778410ea50a15674361a64351",
+      "checkoutSha1": "8bca5a14499c7d0778410ea50a15674361a64351",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/settings/receipts/route.ts",
+      "productionSha1": "af0067050323a8bcca8c7cae01f2af14fe6bf55b",
+      "checkoutSha1": "af0067050323a8bcca8c7cae01f2af14fe6bf55b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/api/tenancy/route.ts",
+      "productionSha1": "14938e1a1c30b10d669749f0662c49e8b6f9a384",
+      "checkoutSha1": "14938e1a1c30b10d669749f0662c49e8b6f9a384",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/companies/page.module.css",
+      "productionSha1": "f54c685f9071eaeb550d54a0092be75bcd74182d",
+      "checkoutSha1": "f54c685f9071eaeb550d54a0092be75bcd74182d",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/companies/page.tsx",
+      "productionSha1": "41598f7d2b82a0583aa75d2fb42f643f9ff81b0a",
+      "checkoutSha1": "41598f7d2b82a0583aa75d2fb42f643f9ff81b0a",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/forgot-password/page.tsx",
+      "productionSha1": "8711092811401c734ee97ecefc3db23dc83cf142",
+      "checkoutSha1": "8711092811401c734ee97ecefc3db23dc83cf142",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/globals.css",
+      "productionSha1": "61a3f6b51548879eebd8a9c6eb7db044eb9703ed",
+      "checkoutSha1": "61a3f6b51548879eebd8a9c6eb7db044eb9703ed",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/layout.tsx",
+      "productionSha1": "d63387d880634525cec0b64c6ce4b51f36113d12",
+      "checkoutSha1": "d63387d880634525cec0b64c6ce4b51f36113d12",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/login/page.tsx",
+      "productionSha1": "f95c3fb264baff14ffdacbed33b6c1a459257531",
+      "checkoutSha1": "f95c3fb264baff14ffdacbed33b6c1a459257531",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/page.tsx",
+      "productionSha1": "6140987f6843ffb3f4ea1fc3649ced3d7820e170",
+      "checkoutSha1": "6140987f6843ffb3f4ea1fc3649ced3d7820e170",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/payments/[id]/page.tsx",
+      "productionSha1": "2a0ea82676fdd96a7e371b39c3ba428fd5883115",
+      "checkoutSha1": "2a0ea82676fdd96a7e371b39c3ba428fd5883115",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/payments/history/page.tsx",
+      "productionSha1": "c9d306e6de7c5fc286bbd2517bbdf240f9f88ec5",
+      "checkoutSha1": "c9d306e6de7c5fc286bbd2517bbdf240f9f88ec5",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/payments/mine/page.tsx",
+      "productionSha1": "149b51df6018ecfa52019bff9396e409fa251437",
+      "checkoutSha1": "149b51df6018ecfa52019bff9396e409fa251437",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/payments/new/page.tsx",
+      "productionSha1": "ce035da761b27f8b6521860d5b3d861ac015b49b",
+      "checkoutSha1": "ce035da761b27f8b6521860d5b3d861ac015b49b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/payments/page.tsx",
+      "productionSha1": "c754f0de81c05ce4723f3171c0885f59abe428fa",
+      "checkoutSha1": "c754f0de81c05ce4723f3171c0885f59abe428fa",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/receipts/[id]/view/page.tsx",
+      "productionSha1": "2003ce5c82a09b9649a59316f3418583e3d81238",
+      "checkoutSha1": "2003ce5c82a09b9649a59316f3418583e3d81238",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/register/page.tsx",
+      "productionSha1": "e415886376af62c01831acfaf01065540c0bff8e",
+      "checkoutSha1": "e415886376af62c01831acfaf01065540c0bff8e",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/reset-password/page.tsx",
+      "productionSha1": "c33973bc6990bb729978c84517868696c57b9569",
+      "checkoutSha1": "c33973bc6990bb729978c84517868696c57b9569",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/settings/line/page.tsx",
+      "productionSha1": "c389bb4fb345d395028ceabf2cd340b1f0bdea1f",
+      "checkoutSha1": "c389bb4fb345d395028ceabf2cd340b1f0bdea1f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "app/settings/receipts/page.tsx",
+      "productionSha1": "b35f48bf81c2ec0085edeb1a3e00594f33f7823f",
+      "checkoutSha1": "b35f48bf81c2ec0085edeb1a3e00594f33f7823f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/BankSettings.tsx",
+      "productionSha1": "b24e2899c53370414bdcff6a33471d265516a7f4",
+      "checkoutSha1": "b24e2899c53370414bdcff6a33471d265516a7f4",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/CompanyScope.module.css",
+      "productionSha1": "1df654de266b6ed7e47ed84a8cea37c8f8ad6265",
+      "checkoutSha1": "1df654de266b6ed7e47ed84a8cea37c8f8ad6265",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/CompanyScope.tsx",
+      "productionSha1": "4e75c8d91965a4df619ae7427b3c437e357f51ef",
+      "checkoutSha1": "4e75c8d91965a4df619ae7427b3c437e357f51ef",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/DailyReport.tsx",
+      "productionSha1": "94c79f28df3be0abe18623c236539d1d27a3ab0e",
+      "checkoutSha1": "94c79f28df3be0abe18623c236539d1d27a3ab0e",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/FlowAccountSettings.module.css",
+      "productionSha1": "395b7deaf95d982abc392d935fc252f9f957cc7b",
+      "checkoutSha1": "395b7deaf95d982abc392d935fc252f9f957cc7b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/FlowAccountSettings.tsx",
+      "productionSha1": "20972a6d8c47770eb50e8f13f46ba81db50ba8d0",
+      "checkoutSha1": "20972a6d8c47770eb50e8f13f46ba81db50ba8d0",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/ReceiptPrint.tsx",
+      "productionSha1": "d8cdbc56ba4ac1a1523e7324056ba89b069f2202",
+      "checkoutSha1": "d8cdbc56ba4ac1a1523e7324056ba89b069f2202",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/ReceiptSettings.tsx",
+      "productionSha1": "145d841513c0527ddb5921a6b4377c228a00f3ae",
+      "checkoutSha1": "145d841513c0527ddb5921a6b4377c228a00f3ae",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/ReceiptViewer.tsx",
+      "productionSha1": "7e8151e1026a2e556600c95a15024fbd706c609e",
+      "checkoutSha1": "7e8151e1026a2e556600c95a15024fbd706c609e",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/RecoveryRequestForm.tsx",
+      "productionSha1": "316307a5c51a43d12e612b8078476ca43c8b5967",
+      "checkoutSha1": "316307a5c51a43d12e612b8078476ca43c8b5967",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/RecoveryResetForm.tsx",
+      "productionSha1": "f2561def497af0630670beba095b1ff21bb5b570",
+      "checkoutSha1": "f2561def497af0630670beba095b1ff21bb5b570",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/SystemMailSettings.module.css",
+      "productionSha1": "df6738d5576071e882cfbbd9980f20b2c167dbf4",
+      "checkoutSha1": "df6738d5576071e882cfbbd9980f20b2c167dbf4",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/SystemMailSettings.tsx",
+      "productionSha1": "422178ccdacb75e06284f21a75e5c6d074ff90ed",
+      "checkoutSha1": "422178ccdacb75e06284f21a75e5c6d074ff90ed",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/Workspace.tsx",
+      "productionSha1": "d7fa6acc8f3255e1b855b39d649fde7f4a670042",
+      "checkoutSha1": "d7fa6acc8f3255e1b855b39d649fde7f4a670042",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/payments/DailySummary.tsx",
+      "productionSha1": "c3c27b5dbb4f1a036d821728777454c8b270ea15",
+      "checkoutSha1": "c3c27b5dbb4f1a036d821728777454c8b270ea15",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/payments/LineSettings.tsx",
+      "productionSha1": "2809cb1626877bd482d193c34943a37bafaf54f9",
+      "checkoutSha1": "2809cb1626877bd482d193c34943a37bafaf54f9",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/payments/PaymentApp.tsx",
+      "productionSha1": "4c215965778455c660d8c6a08ef091df61dc86fe",
+      "checkoutSha1": "4c215965778455c660d8c6a08ef091df61dc86fe",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/payments/payments.module.css",
+      "productionSha1": "79a37dc43db350ac6da37a3ac60e3217190dbb38",
+      "checkoutSha1": "79a37dc43db350ac6da37a3ac60e3217190dbb38",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/receipt-settings.module.css",
+      "productionSha1": "aa710e6fb596ba2371082aed357738fa94df6bf7",
+      "checkoutSha1": "aa710e6fb596ba2371082aed357738fa94df6bf7",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/receipt-viewer.module.css",
+      "productionSha1": "2bca8fc1c527b56c5a3870bdd86fbb5ed7ec149f",
+      "checkoutSha1": "2bca8fc1c527b56c5a3870bdd86fbb5ed7ec149f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "components/useKeyboardViewport.ts",
+      "productionSha1": "ab222d8fa9190e1c5a1d49bff7863050b9582da9",
+      "checkoutSha1": "ab222d8fa9190e1c5a1d49bff7863050b9582da9",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/DEPLOYMENT.md",
+      "productionSha1": "f9f81a2e6ae55ee9370148c37d2c5fb3ccc6688b",
+      "checkoutSha1": "f9f81a2e6ae55ee9370148c37d2c5fb3ccc6688b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/FLOW-BILL-BANK-NOTE-SYNC.md",
+      "productionSha1": "981678b5f9213ce287ad6f581f44561fd7e2cf06",
+      "checkoutSha1": "708abfa04d9b58f3be80410d9cae2a32b978546b",
+      "scope": "retained-documentation"
+    },
+    {
+      "path": "docs/FLOW-STATUS-2026-10-21.md",
+      "productionSha1": "b51bbe1f1185e78e82df01f495594360cde3be43",
+      "checkoutSha1": "b51bbe1f1185e78e82df01f495594360cde3be43",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/FLOWACCOUNT-SETTINGS.md",
+      "productionSha1": "47f7099726e8e8d31e085d27b35ce0aef7d2f174",
+      "checkoutSha1": "47f7099726e8e8d31e085d27b35ce0aef7d2f174",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/FLOWACCOUNT.md",
+      "productionSha1": "74a7b24c60b15a7500c44e69996c3272050c1b8c",
+      "checkoutSha1": "74a7b24c60b15a7500c44e69996c3272050c1b8c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/GMAIL-SETUP.th.md",
+      "productionSha1": "987a66dbe73f2bd3b51f60f7b4a9f1490031530e",
+      "checkoutSha1": "987a66dbe73f2bd3b51f60f7b4a9f1490031530e",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/LINE-SETTINGS-TAB.md",
+      "productionSha1": "5ab89b1715b248fd9909b91bb6ed4ec4bda7a727",
+      "checkoutSha1": "5ab89b1715b248fd9909b91bb6ed4ec4bda7a727",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/MULTI-TENANT.md",
+      "productionSha1": "f4c7765811d4e946062fca8f05ca657f2e89f0ee",
+      "checkoutSha1": "f4c7765811d4e946062fca8f05ca657f2e89f0ee",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/NO-VAT-SANDBOX-2026-10-21.md",
+      "productionSha1": "e2546a700f3bef0f41e7f92a96e6ad9de7cf06cb",
+      "checkoutSha1": "e2546a700f3bef0f41e7f92a96e6ad9de7cf06cb",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/PASSWORD-RECOVERY-RELEASE.md",
+      "productionSha1": "5f6861e5482ddbee39ea863b1cc03b4ae14634f3",
+      "checkoutSha1": "5f6861e5482ddbee39ea863b1cc03b4ae14634f3",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/PASSWORD-RECOVERY.md",
+      "productionSha1": "d4a443eaba1edc190a9895a768589c2cd7b07081",
+      "checkoutSha1": "d4a443eaba1edc190a9895a768589c2cd7b07081",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/PAYMENT-RETURN-ACCOUNT-FIX.md",
+      "productionSha1": "3a6556a353c2d58dc23c915d40c68fb034923595",
+      "checkoutSha1": "d01fee975a2f4133e3e15cae969d538e51d45f1d",
+      "scope": "retained-documentation"
+    },
+    {
+      "path": "docs/PAYMENT-RETURN-BANK-FIX.md",
+      "productionSha1": "88b62880cb1a32aba8f9c2f8aceac6467743937d",
+      "checkoutSha1": "bdbd0cfad3e40225defb468e99ef2295c83b2247",
+      "scope": "retained-documentation"
+    },
+    {
+      "path": "docs/PAYMENTS-HANDOFF.md",
+      "productionSha1": "ecb9b9fe7806e37acf9b1b24d2f00962012f00a1",
+      "checkoutSha1": "ecb9b9fe7806e37acf9b1b24d2f00962012f00a1",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/PAYMENTS-LINE-SETUP.md",
+      "productionSha1": "fa392ad6479ae117548f60ef7f15f275bee1e1e8",
+      "checkoutSha1": "fa392ad6479ae117548f60ef7f15f275bee1e1e8",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/PAYMENTS-VERIFICATION.md",
+      "productionSha1": "4be23b3e86ab7b667a5aa03001b720d7f0851fc7",
+      "checkoutSha1": "4be23b3e86ab7b667a5aa03001b720d7f0851fc7",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/PHASE1.md",
+      "productionSha1": "75745850fa1d1df55dd33fe4e0e6da6fc5dd0e48",
+      "checkoutSha1": "75745850fa1d1df55dd33fe4e0e6da6fc5dd0e48",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/PHASE2.md",
+      "productionSha1": "d98f093e397ef5b736a0d790179d96d874132018",
+      "checkoutSha1": "d98f093e397ef5b736a0d790179d96d874132018",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/PRODUCTION-CATALOG-STAGING.md",
+      "productionSha1": "6a8818466e240734be263c1c5bc5ce550fc8e9be",
+      "checkoutSha1": "6a8818466e240734be263c1c5bc5ce550fc8e9be",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/PRODUCTION-RECEIPT-REVIEW.md",
+      "productionSha1": "61779875211fb76f1e05e69c6febb3f4fc5f6ab9",
+      "checkoutSha1": "61779875211fb76f1e05e69c6febb3f4fc5f6ab9",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/RECEIPT-PRINT-SETTINGS.md",
+      "productionSha1": "00881d60e9e70c855fe3d24fb2aa2b6d4bfdec1d",
+      "checkoutSha1": "80db4e89e54d1244be734a0281a8519d0211888b",
+      "scope": "retained-documentation"
+    },
+    {
+      "path": "docs/RECURRING-PRODUCTION-WORKFLOW.md",
+      "productionSha1": "129a77952eadcc5db319542bf8ad97263d470958",
+      "checkoutSha1": "129a77952eadcc5db319542bf8ad97263d470958",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/SANDBOX-SUBMISSION-REVIEW.md",
+      "productionSha1": "0bdf8f1193ace36ba4e28c74b7c9ee3c6a8cf888",
+      "checkoutSha1": "0bdf8f1193ace36ba4e28c74b7c9ee3c6a8cf888",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/STAGING-CATALOG-2026-10-11.md",
+      "productionSha1": "5cf2b8511d4d1caec2f22f463a5e21ed6bf7a74b",
+      "checkoutSha1": "5cf2b8511d4d1caec2f22f463a5e21ed6bf7a74b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "productionSha1": "cc14677bc1f8cbee077a9732be2c1a1cee7bbdf3",
+      "checkoutSha1": "cc14677bc1f8cbee077a9732be2c1a1cee7bbdf3",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/TENANT-RELEASE-2026-12-11.md",
+      "productionSha1": "4b59958a1580e811caed5570fb1df32087abb1bd",
+      "checkoutSha1": "4b59958a1580e811caed5570fb1df32087abb1bd",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "productionSha1": "4c422242ef26fdb49e2755a4d210aa47ca536c22",
+      "checkoutSha1": "4c422242ef26fdb49e2755a4d210aa47ca536c22",
+      "scope": "exact-production"
+    },
+    {
+      "path": "docs/flowaccount.openapi.yml",
+      "productionSha1": "404edc15e57bc8bda52963457026cc237df63199",
+      "checkoutSha1": "404edc15e57bc8bda52963457026cc237df63199",
+      "scope": "exact-production"
+    },
+    {
+      "path": "index.html",
+      "productionSha1": "b993eb61cf37bc6b304759ce45a36c8bab1e0b5b",
+      "checkoutSha1": "b993eb61cf37bc6b304759ce45a36c8bab1e0b5b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/accounts.ts",
+      "productionSha1": "e96a2ed9366fee51830fe839777714d6c60d509b",
+      "checkoutSha1": "e96a2ed9366fee51830fe839777714d6c60d509b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/auth.ts",
+      "productionSha1": "ee60ff25998c903542d7b0236cfff653852dfc18",
+      "checkoutSha1": "ee60ff25998c903542d7b0236cfff653852dfc18",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/company-flow.ts",
+      "productionSha1": "b312cfc793f5b3778f0478eca91a22865eb10095",
+      "checkoutSha1": "b312cfc793f5b3778f0478eca91a22865eb10095",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/daily-report.ts",
+      "productionSha1": "84dae5a1af65659d58dcfafab040ff97faf11b1f",
+      "checkoutSha1": "84dae5a1af65659d58dcfafab040ff97faf11b1f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/db-config.ts",
+      "productionSha1": "9a99b697a663beb98a914a4b3371e1378d992546",
+      "checkoutSha1": "9a99b697a663beb98a914a4b3371e1378d992546",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/db.ts",
+      "productionSha1": "a40b64eb4c9818664080788e00b3863ce088a036",
+      "checkoutSha1": "a40b64eb4c9818664080788e00b3863ce088a036",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/access.ts",
+      "productionSha1": "3f8d9e8207c4d289cf299bff0bd6cb66c68b62d0",
+      "checkoutSha1": "3f8d9e8207c4d289cf299bff0bd6cb66c68b62d0",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/budget.ts",
+      "productionSha1": "a27550a17ff13997938301492cd67be9a5a23191",
+      "checkoutSha1": "a27550a17ff13997938301492cd67be9a5a23191",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/catalog-pages.ts",
+      "productionSha1": "6ccbbe2cd6f87ae07f85d43c02230cb35b7aa653",
+      "checkoutSha1": "6ccbbe2cd6f87ae07f85d43c02230cb35b7aa653",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/client.ts",
+      "productionSha1": "c424ba1c75918611bf363081652bd121c940b928",
+      "checkoutSha1": "c424ba1c75918611bf363081652bd121c940b928",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/company-info.ts",
+      "productionSha1": "b1d125d296c9f629a9e71301ee2ed540269a3554",
+      "checkoutSha1": "b1d125d296c9f629a9e71301ee2ed540269a3554",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/company-scope.ts",
+      "productionSha1": "3881867df0d3787b2ba01f9998e6109f15a73046",
+      "checkoutSha1": "3881867df0d3787b2ba01f9998e6109f15a73046",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/config.ts",
+      "productionSha1": "a322dc5b64e2099eb243b074b04f9012cbbb9292",
+      "checkoutSha1": "a322dc5b64e2099eb243b074b04f9012cbbb9292",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/contact-bank.ts",
+      "productionSha1": "4f20b8c9efde92ff508304a70e38c881fbccb2ba",
+      "checkoutSha1": "4f20b8c9efde92ff508304a70e38c881fbccb2ba",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/core.ts",
+      "productionSha1": "e4ece40cb00db92b574de0f0de7d38b322324186",
+      "checkoutSha1": "e4ece40cb00db92b574de0f0de7d38b322324186",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/document-status.ts",
+      "productionSha1": "780bc296c7bb63ba76fe113f70b1281444faf7a3",
+      "checkoutSha1": "780bc296c7bb63ba76fe113f70b1281444faf7a3",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/errors.ts",
+      "productionSha1": "834f00e6fa6d90e70fb3ab7eab74a8b76308ed16",
+      "checkoutSha1": "834f00e6fa6d90e70fb3ab7eab74a8b76308ed16",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/payment-bank-note.ts",
+      "productionSha1": "a4cf77bdc07857615755122e1ab31363d26f48c5",
+      "checkoutSha1": "a4cf77bdc07857615755122e1ab31363d26f48c5",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/payment-slip.ts",
+      "productionSha1": "1891e0c0577aa435cce6db7be3f909128517d124",
+      "checkoutSha1": "1891e0c0577aa435cce6db7be3f909128517d124",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/production-approval.ts",
+      "productionSha1": "bcd978e6581ec90fb96550713da0245e28574e29",
+      "checkoutSha1": "bcd978e6581ec90fb96550713da0245e28574e29",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/submission-policy.ts",
+      "productionSha1": "ee31b04f4ca05859b1f626ad61b5aab945934da2",
+      "checkoutSha1": "ee31b04f4ca05859b1f626ad61b5aab945934da2",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/flowaccount/transport.ts",
+      "productionSha1": "241a5e392552cbf2bc23c445d6fe8fe81d63ee8f",
+      "checkoutSha1": "241a5e392552cbf2bc23c445d6fe8fe81d63ee8f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/format-money.ts",
+      "productionSha1": "d8963490cb48493fe569569b6e34df3bbd2cf65e",
+      "checkoutSha1": "d8963490cb48493fe569569b6e34df3bbd2cf65e",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/http-error.ts",
+      "productionSha1": "2b1eacefd4ccc43dcd6e97097816ffea66cc7bb9",
+      "checkoutSha1": "2b1eacefd4ccc43dcd6e97097816ffea66cc7bb9",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/limited-body.ts",
+      "productionSha1": "7c3d9475d98943b9b590bcb220a967f5a6b761ad",
+      "checkoutSha1": "7c3d9475d98943b9b590bcb220a967f5a6b761ad",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/model.ts",
+      "productionSha1": "6d5c07b873158580a9cfe26fceb2315d282ed56c",
+      "checkoutSha1": "6d5c07b873158580a9cfe26fceb2315d282ed56c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/money.ts",
+      "productionSha1": "461858e191d9747c2ecd3b24c72d760dde244f99",
+      "checkoutSha1": "461858e191d9747c2ecd3b24c72d760dde244f99",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/password-recovery-http.ts",
+      "productionSha1": "b97ff97d17ccc86028212e61bc9a9ef328cf4109",
+      "checkoutSha1": "b97ff97d17ccc86028212e61bc9a9ef328cf4109",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/password-recovery.ts",
+      "productionSha1": "a5b4100c11ac4a42126b1e556f793b4e7c5b0e1e",
+      "checkoutSha1": "a5b4100c11ac4a42126b1e556f793b4e7c5b0e1e",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/password-reset-mail.ts",
+      "productionSha1": "e4efccd5cda185debc4fb7143b21da52cc5fcfbe",
+      "checkoutSha1": "e4efccd5cda185debc4fb7143b21da52cc5fcfbe",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/passwords.ts",
+      "productionSha1": "eaf87da5d1b0b69893e65fc611eda4fa2e5f1f1c",
+      "checkoutSha1": "eaf87da5d1b0b69893e65fc611eda4fa2e5f1f1c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payment-readiness.ts",
+      "productionSha1": "a3ffd2855a23a0af01e434650446dec865274cb6",
+      "checkoutSha1": "a3ffd2855a23a0af01e434650446dec865274cb6",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/automatic-creation.ts",
+      "productionSha1": "57cbeb58376d196d01770d929d0063e7c0225870",
+      "checkoutSha1": "57cbeb58376d196d01770d929d0063e7c0225870",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/daily-summary.ts",
+      "productionSha1": "0e33679572139240442730e33f4bfd48bcfaafbe",
+      "checkoutSha1": "0e33679572139240442730e33f4bfd48bcfaafbe",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/flow-slip-worker.ts",
+      "productionSha1": "e327f9d698e4a33f2a18864052e21a9b71bb0587",
+      "checkoutSha1": "e327f9d698e4a33f2a18864052e21a9b71bb0587",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/http.ts",
+      "productionSha1": "82ebb50130701f4761c5a534342275cc2ecf4b70",
+      "checkoutSha1": "82ebb50130701f4761c5a534342275cc2ecf4b70",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/line-command-message.ts",
+      "productionSha1": "7b83bb02a87ccee4fa6215ff13de88c0c45ed3fc",
+      "checkoutSha1": "7b83bb02a87ccee4fa6215ff13de88c0c45ed3fc",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/line-commands.ts",
+      "productionSha1": "d071223be6987483180dcdfc42167d3a72be14ca",
+      "checkoutSha1": "d071223be6987483180dcdfc42167d3a72be14ca",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/line-settings.ts",
+      "productionSha1": "04481d1dfe4bcd5688213b29f804c15869ef09d9",
+      "checkoutSha1": "04481d1dfe4bcd5688213b29f804c15869ef09d9",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/line-worker.ts",
+      "productionSha1": "bef928d1fc93382c42072af7cd84f6562244afbb",
+      "checkoutSha1": "bef928d1fc93382c42072af7cd84f6562244afbb",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/line.ts",
+      "productionSha1": "8c538c10d367abd95da04e17e9933eada0cc9890",
+      "checkoutSha1": "8c538c10d367abd95da04e17e9933eada0cc9890",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/model.ts",
+      "productionSha1": "162b4965e35ccebd969fd2f40138c27f53aa7153",
+      "checkoutSha1": "162b4965e35ccebd969fd2f40138c27f53aa7153",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/notification-outbox.ts",
+      "productionSha1": "10823d550eb4d0ef952b8ece40923833555c492c",
+      "checkoutSha1": "10823d550eb4d0ef952b8ece40923833555c492c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/service.ts",
+      "productionSha1": "4efb45c22c0a6e85468b7fd3e46ed1d3b280da37",
+      "checkoutSha1": "4efb45c22c0a6e85468b7fd3e46ed1d3b280da37",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/storage.ts",
+      "productionSha1": "52bce74bac097e47a314279b5ae04214235e9bc2",
+      "checkoutSha1": "52bce74bac097e47a314279b5ae04214235e9bc2",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/summary-service.ts",
+      "productionSha1": "71932a29f167a6d15f196918a49172f613336e5f",
+      "checkoutSha1": "71932a29f167a6d15f196918a49172f613336e5f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/payments/summary-worker.ts",
+      "productionSha1": "cc4fa7f9fa133629d987aace58bc27d285447722",
+      "checkoutSha1": "cc4fa7f9fa133629d987aace58bc27d285447722",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/permissions.ts",
+      "productionSha1": "daaf0a80bda09f2650be56e5cb35f4832a7cb0f2",
+      "checkoutSha1": "daaf0a80bda09f2650be56e5cb35f4832a7cb0f2",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/phase2-config.ts",
+      "productionSha1": "5b625e311484b442b22109f367956e5ad6922ba0",
+      "checkoutSha1": "5b625e311484b442b22109f367956e5ad6922ba0",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/print-bank.ts",
+      "productionSha1": "dc18b36274e103209f6ba770b609a2843c36ebf9",
+      "checkoutSha1": "dc18b36274e103209f6ba770b609a2843c36ebf9",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/receipt-print-settings.ts",
+      "productionSha1": "17b2e538d848249a2a44369e15d17bb184025e3e",
+      "checkoutSha1": "17b2e538d848249a2a44369e15d17bb184025e3e",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/receipt-print-storage.ts",
+      "productionSha1": "8199d48dce0db789558a0a65db3cdbf85e0c10cc",
+      "checkoutSha1": "8199d48dce0db789558a0a65db3cdbf85e0c10cc",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/receipt-status.ts",
+      "productionSha1": "ee0469d7040f00f58770b7818b2e410d25c388a5",
+      "checkoutSha1": "ee0469d7040f00f58770b7818b2e410d25c388a5",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/receipts.ts",
+      "productionSha1": "30bc1b9ec6d576e0b94eb02721fa9c002536b9cf",
+      "checkoutSha1": "30bc1b9ec6d576e0b94eb02721fa9c002536b9cf",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/reference.ts",
+      "productionSha1": "64d7108e41a7e389261387c0594bb048161fe964",
+      "checkoutSha1": "64d7108e41a7e389261387c0594bb048161fe964",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/review-policy.ts",
+      "productionSha1": "7948cb14bb4da93aeb6807f37579d14a95d4165c",
+      "checkoutSha1": "7948cb14bb4da93aeb6807f37579d14a95d4165c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/reviews.ts",
+      "productionSha1": "22f4fdf1b7b01453f31869919dade38658fc3f94",
+      "checkoutSha1": "22f4fdf1b7b01453f31869919dade38658fc3f94",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/safe-return-path.ts",
+      "productionSha1": "abaa805e9f60a8cae6fb450c32fdfa69432936ce",
+      "checkoutSha1": "abaa805e9f60a8cae6fb450c32fdfa69432936ce",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/staging.ts",
+      "productionSha1": "bdcb7a277ec1603f258556e1451c1068eefad47f",
+      "checkoutSha1": "bdcb7a277ec1603f258556e1451c1068eefad47f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/submission-queue.ts",
+      "productionSha1": "b2ecc5f1b4c04c53ab15744a27949a7b7ebce208",
+      "checkoutSha1": "b2ecc5f1b4c04c53ab15744a27949a7b7ebce208",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/system-mail-settings.ts",
+      "productionSha1": "4f754e4ab0778671c6d5c5a3b9cd2d4e3a93fd50",
+      "checkoutSha1": "4f754e4ab0778671c6d5c5a3b9cd2d4e3a93fd50",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/tenancy-config.ts",
+      "productionSha1": "e32aed516c8b46f21bf96f9f7b5ae90e79494055",
+      "checkoutSha1": "e32aed516c8b46f21bf96f9f7b5ae90e79494055",
+      "scope": "exact-production"
+    },
+    {
+      "path": "lib/tenancy.ts",
+      "productionSha1": "a62f4af487ac4ba410a5068820318397532813b9",
+      "checkoutSha1": "a62f4af487ac4ba410a5068820318397532813b9",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/001_initial.sql",
+      "productionSha1": "3b954f79977701732d3511c6dabc900f25401aae",
+      "checkoutSha1": "3b954f79977701732d3511c6dabc900f25401aae",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/002_api_budget.sql",
+      "productionSha1": "f28977df8c9741e109b5cd62810277f5c8127eed",
+      "checkoutSha1": "f28977df8c9741e109b5cd62810277f5c8127eed",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/003_users_items.sql",
+      "productionSha1": "e89264fbf5d5124a954e9608904b3c4b39f048f1",
+      "checkoutSha1": "e89264fbf5d5124a954e9608904b3c4b39f048f1",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/004_password_accounts.sql",
+      "productionSha1": "a6e0776cf7fb799fbb57855952e7b7b5f9d75ab4",
+      "checkoutSha1": "a6e0776cf7fb799fbb57855952e7b7b5f9d75ab4",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/005_draft_reviews.sql",
+      "productionSha1": "75c57eea466d9fa8acca1d3523adfc8c0ae4c150",
+      "checkoutSha1": "75c57eea466d9fa8acca1d3523adfc8c0ae4c150",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/006_submission_jobs.sql",
+      "productionSha1": "0470b5f60c01796a04ffd1a9e06ae579b52ce882",
+      "checkoutSha1": "0470b5f60c01796a04ffd1a9e06ae579b52ce882",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/007_review_operations.sql",
+      "productionSha1": "e4cf938a2884c4e38904760a7073fca26326f050",
+      "checkoutSha1": "e4cf938a2884c4e38904760a7073fca26326f050",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/008_daily_reference.sql",
+      "productionSha1": "fd18f547d4f191bbf7f3ed7d1ba0ff2f19727f5d",
+      "checkoutSha1": "fd18f547d4f191bbf7f3ed7d1ba0ff2f19727f5d",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/009_flow_document_status.sql",
+      "productionSha1": "f38c9484deee30cbb0e8d64c15aa6e62ad2d36a1",
+      "checkoutSha1": "f38c9484deee30cbb0e8d64c15aa6e62ad2d36a1",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/010_discard_drafts.sql",
+      "productionSha1": "c1456c7df534e83fc6e659eed8b25d8a4536f86b",
+      "checkoutSha1": "c1456c7df534e83fc6e659eed8b25d8a4536f86b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/010_supplier_banks.sql",
+      "productionSha1": "3b44eda741e40c39e76617a0ef4efe5919015d37",
+      "checkoutSha1": "3b44eda741e40c39e76617a0ef4efe5919015d37",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/011_payments.sql",
+      "productionSha1": "7898e5b90279ea0a4ab16cd73285efe533bb7a62",
+      "checkoutSha1": "7898e5b90279ea0a4ab16cd73285efe533bb7a62",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/012_payment_sources.sql",
+      "productionSha1": "e209526516ee94b505568c0fe887ee8417a5c257",
+      "checkoutSha1": "e209526516ee94b505568c0fe887ee8417a5c257",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/013_line_credentials.sql",
+      "productionSha1": "09bfc562450517f92a6b26734f678dd54d1295bb",
+      "checkoutSha1": "09bfc562450517f92a6b26734f678dd54d1295bb",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/014_line_daily_summary.sql",
+      "productionSha1": "e6c865156bef0a09c62c5a110d7f7949b07ecd35",
+      "checkoutSha1": "e6c865156bef0a09c62c5a110d7f7949b07ecd35",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/015_automatic_payment_creation.sql",
+      "productionSha1": "0de623615288b3b8c72b2c8e0628d7ed5a681176",
+      "checkoutSha1": "0de623615288b3b8c72b2c8e0628d7ed5a681176",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/016_payment_slip_flow_sync.sql",
+      "productionSha1": "3793ad3ea752a4a6c86a189b5a066ca49a6b523d",
+      "checkoutSha1": "3793ad3ea752a4a6c86a189b5a066ca49a6b523d",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/017_multi_tenant.sql",
+      "productionSha1": "3039a328379b7d921528c81e14feb09c5d89ca8c",
+      "checkoutSha1": "3039a328379b7d921528c81e14feb09c5d89ca8c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/018_line_command_replies.sql",
+      "productionSha1": "10840e75770149a22f1d4e9ee2f9438119ec999f",
+      "checkoutSha1": "10840e75770149a22f1d4e9ee2f9438119ec999f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/019_password_recovery.sql",
+      "productionSha1": "b55137db24378cfbf545e81a8887abc957dd7f74",
+      "checkoutSha1": "b55137db24378cfbf545e81a8887abc957dd7f74",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/020_system_mail_settings.sql",
+      "productionSha1": "7847af417f0c804cb10bad7a38809114c3c32f99",
+      "checkoutSha1": "7847af417f0c804cb10bad7a38809114c3c32f99",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/021_company_flow_environment.sql",
+      "productionSha1": "5c1e00bd0ff3681a5efe33f850cfc90a81e7661b",
+      "checkoutSha1": "5c1e00bd0ff3681a5efe33f850cfc90a81e7661b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "migrations/022_receipt_print_settings.sql",
+      "productionSha1": "1e46a2dbc343c83d1edbbe94de600931bea0d011",
+      "checkoutSha1": "1e46a2dbc343c83d1edbbe94de600931bea0d011",
+      "scope": "exact-production"
+    },
+    {
+      "path": "mobile.html",
+      "productionSha1": "42910cc87fb066a1f6f966c6de674a83247359a5",
+      "checkoutSha1": "42910cc87fb066a1f6f966c6de674a83247359a5",
+      "scope": "exact-production"
+    },
+    {
+      "path": "next-env.d.ts",
+      "productionSha1": "d3fc80b7fae627e01dce199d12132aa4fc32d773",
+      "checkoutSha1": "d3fc80b7fae627e01dce199d12132aa4fc32d773",
+      "scope": "exact-production"
+    },
+    {
+      "path": "next.config.ts",
+      "productionSha1": "8273285990bfcd1745bab0fed26d9d3ca4b90ee2",
+      "checkoutSha1": "8273285990bfcd1745bab0fed26d9d3ca4b90ee2",
+      "scope": "exact-production"
+    },
+    {
+      "path": "package-lock.json",
+      "productionSha1": "95d86aea38903e5ac8e6c297fb80c0063cd55d95",
+      "checkoutSha1": "95d86aea38903e5ac8e6c297fb80c0063cd55d95",
+      "scope": "exact-production"
+    },
+    {
+      "path": "package.json",
+      "productionSha1": "b72d5729be0d148fa56198a5f4cfe89b8598deb2",
+      "checkoutSha1": "b72d5729be0d148fa56198a5f4cfe89b8598deb2",
+      "scope": "exact-production"
+    },
+    {
+      "path": "playwright.config.ts",
+      "productionSha1": "6555e752f3afd997a6aab6c0558c636d42e931d9",
+      "checkoutSha1": "6555e752f3afd997a6aab6c0558c636d42e931d9",
+      "scope": "exact-production"
+    },
+    {
+      "path": "playwright.flowaccount.config.ts",
+      "productionSha1": "354f87e97276c24911de2946c284b2b4d3f4c947",
+      "checkoutSha1": "354f87e97276c24911de2946c284b2b4d3f4c947",
+      "scope": "exact-production"
+    },
+    {
+      "path": "playwright.receipt-tenancy.config.ts",
+      "productionSha1": "96178954e2b8a1febf5792ddb286d7211728c30f",
+      "checkoutSha1": "96178954e2b8a1febf5792ddb286d7211728c30f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "playwright.recovery.config.ts",
+      "productionSha1": "589cd911d0e2fb710954795bc5d56fae4d1c0afe",
+      "checkoutSha1": "589cd911d0e2fb710954795bc5d56fae4d1c0afe",
+      "scope": "exact-production"
+    },
+    {
+      "path": "playwright.tenancy.config.ts",
+      "productionSha1": "e44e7024dfce44ad72abd516254ccdcceb4b7e45",
+      "checkoutSha1": "e44e7024dfce44ad72abd516254ccdcceb4b7e45",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/bootstrap-production-admin.ts",
+      "productionSha1": "85bd834496ca30b103ff5c2f51566c140bbafb19",
+      "checkoutSha1": "85bd834496ca30b103ff5c2f51566c140bbafb19",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/catalog-size.ts",
+      "productionSha1": "36dd0591dc116ef3a6a1d88164a1a84482e1fa3d",
+      "checkoutSha1": "36dd0591dc116ef3a6a1d88164a1a84482e1fa3d",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/check-catalog-ui.ts",
+      "productionSha1": "2b51155305479034c5c1d46ec5e32a5aec1d5415",
+      "checkoutSha1": "2b51155305479034c5c1d46ec5e32a5aec1d5415",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/check-catalog.ts",
+      "productionSha1": "6480655717f0e0578ca98cf1965b944b674f8f46",
+      "checkoutSha1": "6480655717f0e0578ca98cf1965b944b674f8f46",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/check-phase2.ts",
+      "productionSha1": "92a13809c5855ec7d856de5469fa3d8660bcfe57",
+      "checkoutSha1": "92a13809c5855ec7d856de5469fa3d8660bcfe57",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/check-sandbox.ts",
+      "productionSha1": "74267fe9fafd400b4a2c17503c337d563a2adf77",
+      "checkoutSha1": "74267fe9fafd400b4a2c17503c337d563a2adf77",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/check-secrets.ts",
+      "productionSha1": "b5094fc52709f63a3ebdf4d1590d2cf63a6a7e0f",
+      "checkoutSha1": "b5094fc52709f63a3ebdf4d1590d2cf63a6a7e0f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/check-staging-layout.ts",
+      "productionSha1": "fce15c52c8618ef8526a99bc05286be23a8950d2",
+      "checkoutSha1": "fce15c52c8618ef8526a99bc05286be23a8950d2",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/check-staging-ui.ts",
+      "productionSha1": "c7db21ba44e0c22a4e434296deae158de7a04402",
+      "checkoutSha1": "c7db21ba44e0c22a4e434296deae158de7a04402",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/check-submission-ui.ts",
+      "productionSha1": "831a79ccbcf78dc05623fb452572c3f3476d616b",
+      "checkoutSha1": "831a79ccbcf78dc05623fb452572c3f3476d616b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/check-tenancy.ts",
+      "productionSha1": "295719302c4df580bb8a148e6b1ea7be28fe4333",
+      "checkoutSha1": "295719302c4df580bb8a148e6b1ea7be28fe4333",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/init-production.ts",
+      "productionSha1": "287dc66d4578c8679aac8c43fe3b50402fd25bf4",
+      "checkoutSha1": "287dc66d4578c8679aac8c43fe3b50402fd25bf4",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/inspect-staging.ts",
+      "productionSha1": "0d554b1031eefb91b7c56c467e1406656593bbf8",
+      "checkoutSha1": "0d554b1031eefb91b7c56c467e1406656593bbf8",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/member.ts",
+      "productionSha1": "489c3d7622c9efd75584917bc6fe3f73227775ec",
+      "checkoutSha1": "489c3d7622c9efd75584917bc6fe3f73227775ec",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/migrate.ts",
+      "productionSha1": "28518781ba95dfff7abdbb62272a4d36f9541491",
+      "checkoutSha1": "28518781ba95dfff7abdbb62272a4d36f9541491",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/mock-server.ts",
+      "productionSha1": "7aa06c1441829a9b2b2e4d17fb07d01ac0de915c",
+      "checkoutSha1": "7aa06c1441829a9b2b2e4d17fb07d01ac0de915c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/payment-notification-worker.ts",
+      "productionSha1": "2ff42d1d600fbee90809364266dba0f3f8a6dc42",
+      "checkoutSha1": "2ff42d1d600fbee90809364266dba0f3f8a6dc42",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/prepare-production-review.ts",
+      "productionSha1": "979f12c2d8b1b027dc99a15f4efea8ac1bac8948",
+      "checkoutSha1": "979f12c2d8b1b027dc99a15f4efea8ac1bac8948",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/production-once.ts",
+      "productionSha1": "3333bbbfedd8deb712f08d820b75e03e4ad327de",
+      "checkoutSha1": "3333bbbfedd8deb712f08d820b75e03e4ad327de",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/production-smoke.ts",
+      "productionSha1": "2d68ea7b7ff7a066fef925db0f165136a0648b63",
+      "checkoutSha1": "2d68ea7b7ff7a066fef925db0f165136a0648b63",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/production-status.ts",
+      "productionSha1": "b80e0435d5bb1a6f1d619eee406cfa10454b5d75",
+      "checkoutSha1": "b80e0435d5bb1a6f1d619eee406cfa10454b5d75",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/recovery-mail-test-hook.cjs",
+      "productionSha1": "01d193680acce0f1aad38bc408331a89ea1b7ccf",
+      "checkoutSha1": "01d193680acce0f1aad38bc408331a89ea1b7ccf",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/sandbox-no-vat-uat.ts",
+      "productionSha1": "3103137029e715ec9b23c0eced7744fafeb3fea6",
+      "checkoutSha1": "3103137029e715ec9b23c0eced7744fafeb3fea6",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/sandbox-status-uat.ts",
+      "productionSha1": "da295c0f0ca9d554d6524513df989c3d5bbcaf4a",
+      "checkoutSha1": "da295c0f0ca9d554d6524513df989c3d5bbcaf4a",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/sandbox-uat.ts",
+      "productionSha1": "6ac60604968c16bb28a1f386213f486cd665ac5f",
+      "checkoutSha1": "6ac60604968c16bb28a1f386213f486cd665ac5f",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/save-production-draft.ts",
+      "productionSha1": "f738a4d22eb6595d2dfe7c646a006025934d9878",
+      "checkoutSha1": "f738a4d22eb6595d2dfe7c646a006025934d9878",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/server-cli-loader.mjs",
+      "productionSha1": "0af569a5218c232a53cc90240f03a8ae4b5074cb",
+      "checkoutSha1": "0af569a5218c232a53cc90240f03a8ae4b5074cb",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/staging-server.ts",
+      "productionSha1": "8f501c0a61441cec5703792a38993d50430f27ba",
+      "checkoutSha1": "8f501c0a61441cec5703792a38993d50430f27ba",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/submission-worker.ts",
+      "productionSha1": "aa95104b4b202f2a15c6eeb28c3cc1fa9abd098d",
+      "checkoutSha1": "aa95104b4b202f2a15c6eeb28c3cc1fa9abd098d",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/verify-migrations.ts",
+      "productionSha1": "17f72ddfb4d98d7053040c18a8dfe8e63f16c5c8",
+      "checkoutSha1": "17f72ddfb4d98d7053040c18a8dfe8e63f16c5c8",
+      "scope": "exact-production"
+    },
+    {
+      "path": "scripts/verify-staging-result.ts",
+      "productionSha1": "82ec5df3551c8e02e8f30d64e958673b3a444a14",
+      "checkoutSha1": "82ec5df3551c8e02e8f30d64e958673b3a444a14",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/automatic-payments.test.ts",
+      "productionSha1": "f125877b5d254e1e4e78c3c57c567a5e7377abd7",
+      "checkoutSha1": "f125877b5d254e1e4e78c3c57c567a5e7377abd7",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/catalog-errors.test.ts",
+      "productionSha1": "d1bdcf074bcb2f1ce7f29b9b071f99dbcea92e47",
+      "checkoutSha1": "d1bdcf074bcb2f1ce7f29b9b071f99dbcea92e47",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/catalog-pages.test.ts",
+      "productionSha1": "5d360df0777086fdef5ca1f3729ab959f4eff65c",
+      "checkoutSha1": "5d360df0777086fdef5ca1f3729ab959f4eff65c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/catalog.test.ts",
+      "productionSha1": "b302183fb3b5147e735647f8722b838ce500aa16",
+      "checkoutSha1": "b302183fb3b5147e735647f8722b838ce500aa16",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/company-info.test.ts",
+      "productionSha1": "426b2bf4bc21503de80c97256ca7aa76eebed3e8",
+      "checkoutSha1": "426b2bf4bc21503de80c97256ca7aa76eebed3e8",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/contact-bank.test.ts",
+      "productionSha1": "20007914bb8a55c2bac0db63979567421ec47519",
+      "checkoutSha1": "20007914bb8a55c2bac0db63979567421ec47519",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/core.test.ts",
+      "productionSha1": "3b48f998cf594a7ab69c4e5d91167f62927d70cd",
+      "checkoutSha1": "3b48f998cf594a7ab69c4e5d91167f62927d70cd",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/daily-report.test.ts",
+      "productionSha1": "8343b7a3c123fec5497afd42fdd39f71b90fafd2",
+      "checkoutSha1": "8343b7a3c123fec5497afd42fdd39f71b90fafd2",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/daily-summary.test.ts",
+      "productionSha1": "ece581eaff58ac20f9c39583c40916a27254bfb0",
+      "checkoutSha1": "ece581eaff58ac20f9c39583c40916a27254bfb0",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/database.test.ts",
+      "productionSha1": "bc5ad66c0a77b881bafbac6a926591fb60973507",
+      "checkoutSha1": "bc5ad66c0a77b881bafbac6a926591fb60973507",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/db-config.test.ts",
+      "productionSha1": "92e9eaf21578bcd93995bf6cd39197e7815e11aa",
+      "checkoutSha1": "92e9eaf21578bcd93995bf6cd39197e7815e11aa",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/catalog.spec.ts",
+      "productionSha1": "b610b270b562834c2d743821e21507f9bd485056",
+      "checkoutSha1": "b610b270b562834c2d743821e21507f9bd485056",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/flow-status.spec.ts",
+      "productionSha1": "4cb29524c2bdda8b4788bfa7a64ae0034819b6f6",
+      "checkoutSha1": "4cb29524c2bdda8b4788bfa7a64ae0034819b6f6",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/flowaccount-settings.spec.ts",
+      "productionSha1": "f2368e3a68a283a1eb5ce2a6ca9535ec8819a5e5",
+      "checkoutSha1": "f2368e3a68a283a1eb5ce2a6ca9535ec8819a5e5",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/line-settings-tab.spec.ts",
+      "productionSha1": "855b7a9f119672ae940d58bab6a7c2fa4fc629ea",
+      "checkoutSha1": "855b7a9f119672ae940d58bab6a7c2fa4fc629ea",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/order-pos.spec.ts",
+      "productionSha1": "e600f1781385766327125e190dde51a10509893d",
+      "checkoutSha1": "e600f1781385766327125e190dde51a10509893d",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/password-recovery.spec.ts",
+      "productionSha1": "0b4470dcdc24aee63017a11d12970116d4e13756",
+      "checkoutSha1": "0b4470dcdc24aee63017a11d12970116d4e13756",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/payment-bill-sync.spec.ts",
+      "productionSha1": "b070d49028fca047cb55ae38ddd1592252249e0b",
+      "checkoutSha1": "b070d49028fca047cb55ae38ddd1592252249e0b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/payment-login.spec.ts",
+      "productionSha1": "747ec6800d0d0676c5f2ba1b0204fa1bcf9677bd",
+      "checkoutSha1": "747ec6800d0d0676c5f2ba1b0204fa1bcf9677bd",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/payment-readiness.spec.ts",
+      "productionSha1": "3789ced755162c985892e769c6c27a89650a8e4e",
+      "checkoutSha1": "3789ced755162c985892e769c6c27a89650a8e4e",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/payment-return.spec.ts",
+      "productionSha1": "34dcf1f1ff1894f218fdff2815e4d95eed8b04d0",
+      "checkoutSha1": "34dcf1f1ff1894f218fdff2815e4d95eed8b04d0",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/payment-source-link.spec.ts",
+      "productionSha1": "6b49c3452966ba88b718105551a5c8bc14fc884c",
+      "checkoutSha1": "6b49c3452966ba88b718105551a5c8bc14fc884c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/payments.spec.ts",
+      "productionSha1": "3cf5141f693c65aa06a1061ab39a3ef90ed1be1b",
+      "checkoutSha1": "3cf5141f693c65aa06a1061ab39a3ef90ed1be1b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/receipt-settings.spec.ts",
+      "productionSha1": "73170a8c766bd54e0e371697f86aa60ecb201414",
+      "checkoutSha1": "73170a8c766bd54e0e371697f86aa60ecb201414",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/receipt-tenancy.spec.ts",
+      "productionSha1": "f81aafd1e244b6936caff63411bf555856b8c806",
+      "checkoutSha1": "f81aafd1e244b6936caff63411bf555856b8c806",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/receiving-feedback.spec.ts",
+      "productionSha1": "cfaa848710c3dfdc5ac9f91411c8a2916c54a10a",
+      "checkoutSha1": "cfaa848710c3dfdc5ac9f91411c8a2916c54a10a",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/receiving.spec.ts",
+      "productionSha1": "76422adcfb78f2defb57ac23a0edb5bd11eda223",
+      "checkoutSha1": "76422adcfb78f2defb57ac23a0edb5bd11eda223",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/reports.spec.ts",
+      "productionSha1": "6ac3ba8dcb0445b7ce5e61ceae1c651a36b47419",
+      "checkoutSha1": "6ac3ba8dcb0445b7ce5e61ceae1c651a36b47419",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/reviews.spec.ts",
+      "productionSha1": "ac2f4219344adb4821ee112602a0481423ddcfb5",
+      "checkoutSha1": "ac2f4219344adb4821ee112602a0481423ddcfb5",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/system-mail-settings.spec.ts",
+      "productionSha1": "6c179bd314a0f369770621d943d93162c75412e9",
+      "checkoutSha1": "6c179bd314a0f369770621d943d93162c75412e9",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/e2e/tenancy.spec.ts",
+      "productionSha1": "c3c31c4fc2e79cbf491183209ac4777257614894",
+      "checkoutSha1": "c3c31c4fc2e79cbf491183209ac4777257614894",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/flow-bank-note.test.ts",
+      "productionSha1": "9b726e8028f5c85b3e80683ce2ded235217720ac",
+      "checkoutSha1": "9b726e8028f5c85b3e80683ce2ded235217720ac",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/flow-document-status.test.ts",
+      "productionSha1": "bd772597b718da0fb0302a16f6ede6dc15713b47",
+      "checkoutSha1": "bd772597b718da0fb0302a16f6ede6dc15713b47",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/flow-slips.test.ts",
+      "productionSha1": "e19282ee8c0ccaf52d3e30f78d5463cf4b833e09",
+      "checkoutSha1": "e19282ee8c0ccaf52d3e30f78d5463cf4b833e09",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/line-commands.test.ts",
+      "productionSha1": "ff175c354e6d09da0d5bb76a290118524da4cf85",
+      "checkoutSha1": "ff175c354e6d09da0d5bb76a290118524da4cf85",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/line-environment.test.ts",
+      "productionSha1": "ec6f0c100668c6c110b4b64fdfc843d454da3b35",
+      "checkoutSha1": "ec6f0c100668c6c110b4b64fdfc843d454da3b35",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/password-recovery.test.ts",
+      "productionSha1": "7a467f2cabd12156cd702a67a1890580e203e7f3",
+      "checkoutSha1": "7a467f2cabd12156cd702a67a1890580e203e7f3",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/passwords.test.ts",
+      "productionSha1": "e24c5af29e91e76ca6d0ec23974656e43c3ff953",
+      "checkoutSha1": "e24c5af29e91e76ca6d0ec23974656e43c3ff953",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/payment-bill-sync.test.ts",
+      "productionSha1": "f02a35cf4e8fb13bac93e2c2f9287a78411aa918",
+      "checkoutSha1": "f02a35cf4e8fb13bac93e2c2f9287a78411aa918",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/payment-line-settings.test.ts",
+      "productionSha1": "5dd6d2e29f4f4d4c341dde6b328d6276058bd8a7",
+      "checkoutSha1": "5dd6d2e29f4f4d4c341dde6b328d6276058bd8a7",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/payment-line.test.ts",
+      "productionSha1": "019e28430fae571c2f4555658a20c4cfc91fe44e",
+      "checkoutSha1": "019e28430fae571c2f4555658a20c4cfc91fe44e",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/payment-navigation.test.ts",
+      "productionSha1": "134c25833bb0836a25649f83e746a08978be1fc1",
+      "checkoutSha1": "134c25833bb0836a25649f83e746a08978be1fc1",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/payment-readiness.test.ts",
+      "productionSha1": "8567875c88793a26d90535fca65c21a02474eab6",
+      "checkoutSha1": "8567875c88793a26d90535fca65c21a02474eab6",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/payment-return.test.ts",
+      "productionSha1": "b6b6c55edd3eddd4217e2edfe6564156e4e28645",
+      "checkoutSha1": "b6b6c55edd3eddd4217e2edfe6564156e4e28645",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/payment-worker-db.test.ts",
+      "productionSha1": "6b0a4707c7d1bff9ba2e0a2ad1e3b0899f0e799b",
+      "checkoutSha1": "6b0a4707c7d1bff9ba2e0a2ad1e3b0899f0e799b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/payment-worker-ui-settings.test.ts",
+      "productionSha1": "65bbf0c9ab8b29faeaebca0f12558ddc7ff90ac7",
+      "checkoutSha1": "65bbf0c9ab8b29faeaebca0f12558ddc7ff90ac7",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/payments.test.ts",
+      "productionSha1": "06fc0bf2b6cfeed1846765ad9f54c1196741059d",
+      "checkoutSha1": "06fc0bf2b6cfeed1846765ad9f54c1196741059d",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/phase2-config.test.ts",
+      "productionSha1": "fb910131355905bb8165cb9ccb7fefee85b0e1d3",
+      "checkoutSha1": "fb910131355905bb8165cb9ccb7fefee85b0e1d3",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/print-bank.test.ts",
+      "productionSha1": "82d90f35fc3e34129129716c7edc0b1b7f4b98af",
+      "checkoutSha1": "82d90f35fc3e34129129716c7edc0b1b7f4b98af",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/production-approval.test.ts",
+      "productionSha1": "72c76cf947e71c2241ba101d1afa60b17f2547bb",
+      "checkoutSha1": "72c76cf947e71c2241ba101d1afa60b17f2547bb",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/receipt-print-storage.test.ts",
+      "productionSha1": "3a88df5c64426211f290d3137c323da8464f1448",
+      "checkoutSha1": "3a88df5c64426211f290d3137c323da8464f1448",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/receipt-print-tenancy.test.ts",
+      "productionSha1": "9c4031acb93f382d634db07f5b9322b8358dbf68",
+      "checkoutSha1": "9c4031acb93f382d634db07f5b9322b8358dbf68",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/receipt-print.test.ts",
+      "productionSha1": "d8a2e3e7bf39129377504b39442f80cb57e8286b",
+      "checkoutSha1": "d8a2e3e7bf39129377504b39442f80cb57e8286b",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/reference.test.ts",
+      "productionSha1": "fa356c2bad136ceba17035c610839b860290ba23",
+      "checkoutSha1": "fa356c2bad136ceba17035c610839b860290ba23",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/review-workflow.test.ts",
+      "productionSha1": "e1c826dcb143af3d9a054ab80eabbaf9178b86d3",
+      "checkoutSha1": "e1c826dcb143af3d9a054ab80eabbaf9178b86d3",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/staging.test.ts",
+      "productionSha1": "eb2ee15cb3bc8e1942131bec01d67a5946c1675c",
+      "checkoutSha1": "eb2ee15cb3bc8e1942131bec01d67a5946c1675c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/submission-policy.test.ts",
+      "productionSha1": "404671035fbd633fc9123f7c7f1168c9eade17e3",
+      "checkoutSha1": "404671035fbd633fc9123f7c7f1168c9eade17e3",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/system-mail-settings.test.ts",
+      "productionSha1": "099c2915ace390ce2ba46536250b6a637283f97c",
+      "checkoutSha1": "099c2915ace390ce2ba46536250b6a637283f97c",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/tenancy.test.ts",
+      "productionSha1": "a0804ee1411d9fbb35c82df69679ff5244196646",
+      "checkoutSha1": "a0804ee1411d9fbb35c82df69679ff5244196646",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tests/transport.test.ts",
+      "productionSha1": "b118e3df00cc4afb656b7cebff5a68da476efc47",
+      "checkoutSha1": "b118e3df00cc4afb656b7cebff5a68da476efc47",
+      "scope": "exact-production"
+    },
+    {
+      "path": "tsconfig.json",
+      "productionSha1": "36a748e0624488c9958b5b6b6bd5f6ed5c2d5882",
+      "checkoutSha1": "36a748e0624488c9958b5b6b6bd5f6ed5c2d5882",
+      "scope": "exact-production"
+    },
+    {
+      "path": "vercel.json",
+      "productionSha1": "562e7b055bf5830c12569d9f244db5d5f339d0cc",
+      "checkoutSha1": "562e7b055bf5830c12569d9f244db5d5f339d0cc",
+      "scope": "exact-production"
+    }
+  ]
+}

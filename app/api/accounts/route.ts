@@ -1,17 +1,18 @@
+import { multiTenantEnabled } from "@/lib/tenancy-config";
 import { actor, HttpError, mutationGuard } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { accountInput, createAccount } from "@/lib/accounts";
 import { hashPassword, validPassword, verifyPassword } from "@/lib/passwords";
 import { setReviewPermissions } from '@/lib/permissions';
+import { PasswordRecoveryService } from '@/lib/password-recovery';
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 async function handle(req: Request) {
   try {
     const a = await actor(true);
-    const p = await db().query(
-      "SELECT username,display_name,must_change FROM password_accounts WHERE identity=$1 AND company_id=$2",
-      [a.id,a.company],
-    );
+    const p = multiTenantEnabled()
+      ? await db().query("SELECT a.username,a.display_name,a.must_change,p.email FROM password_accounts a JOIN profiles p ON p.identity=a.identity WHERE a.identity=$1",[a.id])
+      : await db().query("SELECT a.username,a.display_name,a.must_change,p.email FROM password_accounts a JOIN profiles p ON p.identity=a.identity WHERE a.identity=$1 AND a.company_id=$2",[a.id,a.company]);
     const self = p.rows[0];
     if (req.method === "GET") {
       if (new URL(req.url).searchParams.has("self"))
@@ -24,17 +25,23 @@ async function handle(req: Request) {
       return Response.json(
         (
           await db().query(
-            "SELECT a.identity,a.username,a.display_name,a.must_change,m.role,m.active,m.can_review,m.can_approve FROM password_accounts a JOIN memberships m ON m.identity=a.identity AND m.company_id=a.company_id WHERE a.company_id=$1 ORDER BY a.username",
+            "SELECT a.identity,a.username,a.display_name,a.must_change,m.role,m.active,m.can_review,m.can_approve FROM password_accounts a JOIN memberships m ON m.identity=a.identity AND m.company_id=$1 ORDER BY a.username",
             [a.company],
           )
         ).rows,
         { headers: { "Cache-Control": "private, no-store" } },
       );
     }
-    mutationGuard(req);
+    mutationGuard(req,false);
     const text = await req.text();
     if (text.length > 10000) throw new HttpError(413, "ข้อมูลใหญ่เกินไป");
     const b = JSON.parse(text);
+    if (b.action === "setRecoveryEmail") {
+      if (!self || self.must_change) throw new HttpError(403, "กรุณาเปลี่ยนรหัสผ่านครั้งแรกก่อน");
+      if (!process.env.NEXTAUTH_SECRET) throw new HttpError(503, "บริการไม่พร้อม");
+      await new PasswordRecoveryService().setEmail(a.id,b,process.env.NEXTAUTH_SECRET);
+      return Response.json({ok:true,relogin:true});
+    }
     if (b.action === "changePassword") {
       if (!self || !validPassword(b.password))
         throw new HttpError(400, "รหัสผ่านต้องอย่างน้อย 12 ตัวอักษร");
@@ -60,6 +67,7 @@ async function handle(req: Request) {
         throw new HttpError(409, "ข้อมูลเปลี่ยนแล้ว กรุณาลองใหม่");
       return Response.json({ ok: true, relogin: true });
     }
+    mutationGuard(req);
     if (!self || self.must_change || a.role !== "admin")
       throw new HttpError(403, "เฉพาะผู้ดูแล");
     if (b.action === 'reviewPermissions') {
@@ -92,6 +100,10 @@ async function handle(req: Request) {
           [b.identity, a.company],
         );
         if (!target.rowCount) throw new HttpError(404, "ไม่พบบัญชี");
+        if(multiTenantEnabled()&&b.action==='reset') {
+          const other=await c.query('SELECT 1 FROM memberships WHERE identity=$1 AND company_id<>$2 AND active=true LIMIT 1',[b.identity,a.company]);
+          if(other.rowCount)throw new HttpError(403,'บัญชีนี้ใช้หลายบริษัท ให้เจ้าของบัญชีเปลี่ยนรหัสผ่านเอง');
+        }
         if (b.action === "disable")
           await c.query(
             "UPDATE memberships SET active=false WHERE identity=$1 AND company_id=$2",

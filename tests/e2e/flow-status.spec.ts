@@ -1,0 +1,38 @@
+import { test, expect } from "@playwright/test";
+
+test("status controls preserve history, exclude cancelled/deleted totals and refresh from report", async ({ page }) => {
+  const date = test.info().project.name === "mobile" ? "2026-03-19" : "2026-03-20";
+  const csrf = await (await page.request.get("/api/auth/csrf")).json();
+  await page.request.post("/api/auth/callback/credentials", { form: { csrfToken: csrf.csrfToken, user: "mock-user", callbackUrl: "/", json: "true" } });
+  const before = await (await page.request.get("/api/reports/daily?date=" + date)).json();
+  const origin = "http://127.0.0.1:" + (process.env.CK_PORT || "3000");
+  const existing = before.receipts[0];
+  expect((await page.request.post(`/api/receipts/${existing.id}/refresh-status`, { headers: { Origin: "https://wrong.example" }, data: { version: existing.version } })).status()).toBe(403);
+  expect((await page.request.post(`/api/receipts/${existing.id}/refresh-status`, { headers: { Origin: origin }, data: { version: "bad" } })).status()).toBe(400);
+  expect(before.total).toBe("8.50"); expect(before.excludedCount).toBe(2);
+  expect(before.products[0].quantity).toBe("1");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Report · รายงาน", exact: true }).click();
+  await page.getByLabel("วันที่เอกสาร").fill(date);
+  await expect(page.getByText(/ไม่นับยอดเอกสารยกเลิก\/ลบ 2 ใบ/)).toBeVisible();
+  const row = page.getByRole("row").filter({ has: page.getByRole("button", { name: "STATUS-cancelled-" + date, exact: true }) });
+  await expect(row).toContainText("ยกเลิกใน FlowAccount");
+  await expect(row.getByRole("cell").last()).toHaveText("0.00");
+  await row.getByRole("button").click();
+  await expect(page.getByLabel("สถานะจาก FlowAccount")).toContainText("ไม่นับยอดเงินและจำนวนสินค้า");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  await expect(page.getByRole("button", { name: "ส่งเข้า FlowAccount (จำลอง)", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "ตรวจสอบสถานะจาก FlowAccount", exact: true }).click();
+  await expect(page.getByLabel("สถานะจาก FlowAccount")).toContainText("ตรวจสอบล่าสุด");
+  await page.getByRole("button", { name: "Report · รายงาน", exact: true }).click();
+  await page.getByLabel("วันที่เอกสาร").fill(date);
+  await expect(page.getByText(/ไม่นับยอดเอกสารยกเลิก\/ลบ 1 ใบ/)).toBeVisible();
+  await page.getByRole("button", { name: "ตรวจสอบสถานะจาก FlowAccount", exact: true }).click();
+  await expect(page.getByText("ตรวจสอบสำเร็จ 3 ใบ", { exact: true })).toBeVisible();
+  await expect(page.getByText(/ไม่นับยอดเอกสารยกเลิก\/ลบ \d+ ใบ/)).toHaveCount(0);
+  const after = await (await page.request.get("/api/reports/daily?date=" + date)).json();
+  expect(after.total).toBe("25.50"); expect(after.products[0].quantity).toBe("3");
+  expect(after.receipts.every((r: { flow_checked_at: string }) => !!r.flow_checked_at)).toBeTruthy();
+  await page.emulateMedia({ media: "print" });
+  await page.screenshot({ path: `test-results/status-report-${test.info().project.name}.png`, fullPage: true });
+});

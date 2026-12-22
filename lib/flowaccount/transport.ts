@@ -9,6 +9,7 @@ type Options = {
   readOnly?: boolean;
   productionPurchase?: boolean;
   receiptReadOnly?: boolean;
+  companyReadOnly?: boolean;
 };
 // No environment access or logging here; imported only by server integration and CLI/tests.
 export class SandboxTransport {
@@ -18,7 +19,7 @@ export class SandboxTransport {
   constructor(private options: Options) {
     if (
       options.baseUrl !== SANDBOX_BASE &&
-      !((options.readOnly || options.productionPurchase || options.receiptReadOnly) && options.baseUrl === PRODUCTION_BASE)
+      !((options.readOnly || options.productionPurchase || options.receiptReadOnly || options.companyReadOnly) && options.baseUrl === PRODUCTION_BASE)
     )
       throw new Error("sandbox_only");
     this.fetcher = options.fetcher ?? fetch;
@@ -71,13 +72,21 @@ export class SandboxTransport {
     return data.access_token as string;
   }
   async get(path: string): Promise<any> {
+    return this.read(path, false);
+  }
+  async purchaseStatus(id: string): Promise<unknown> {
+    if (!this.options.receiptReadOnly || !/^[1-9]\d*$/.test(id)) throw new Error("receipt_read_path_invalid");
+    return this.read("/purchases/" + id, true);
+  }
+  private async read(path: string, allowDocumentNotFound: boolean): Promise<any> {
+    if (this.options.companyReadOnly && path !== "/company/info") throw new Error("company_info_path_invalid");
     if (this.options.receiptReadOnly && !/^\/purchases\/[1-9]\d*$/.test(path)) throw new Error("receipt_read_path_invalid");
     if (
       this.options.readOnly &&
       !/^\/(contacts|product-masters)\?currentPage=\d+&pageSize=100$/.test(path)
     )
       throw new Error("catalog_path_invalid");
-    if (!/^\/(contacts|product-masters|purchases)(\/\d+)?(\?.*)?$/.test(path))
+    if (!/^\/(contacts|product-masters|purchases)(\/\d+)?(\?.*)?$/.test(path) && !(this.options.companyReadOnly && path === "/company/info"))
       throw new Error("sandbox_path_invalid");
     const access = await this.token();
     await this.options.beforeRequest?.();
@@ -87,12 +96,16 @@ export class SandboxTransport {
       signal: AbortSignal.timeout(10000),
       cache: "no-store",
     });
+    if (allowDocumentNotFound && [400, 404].includes(r.status)) {
+      const data = await r.json();
+      if (data?.status === false && Number(data.code) === 190000) return data;
+    }
     if (!r.ok) throw new Error("sandbox_read_http_" + r.status);
     return r.json();
   }
   // Caller reserves the budget before claiming the database state. Exactly one POST, no retry.
   async purchase(body: unknown, access: string) {
-    if (this.options.readOnly || this.options.receiptReadOnly) throw new Error("catalog_read_only");
+    if (this.options.readOnly || this.options.receiptReadOnly || this.options.companyReadOnly) throw new Error("catalog_read_only");
     try {
       const r = await this.fetcher(this.options.baseUrl + "/purchases", {
         method: "POST",
@@ -116,5 +129,10 @@ export class SandboxTransport {
 export class CatalogTransport extends SandboxTransport {
   constructor(options: Omit<Options, "readOnly">) {
     super({ ...options, readOnly: true });
+  }
+}
+export class CompanyInfoTransport extends SandboxTransport {
+  constructor(options: Pick<Options, "baseUrl" | "clientId" | "clientSecret" | "fetcher" | "beforeRequest">) {
+    super({ ...options, companyReadOnly: true });
   }
 }

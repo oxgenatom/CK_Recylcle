@@ -4,6 +4,7 @@ import { submissionConfig, submissionEnabled, SANDBOX_BASE, PRODUCTION_BASE } fr
 import { submissionProblem } from "../lib/flowaccount/submission-policy";
 import { externalDocumentId, purchaseReadback } from "../lib/flowaccount/core";
 import type { Snapshot } from "../lib/model";
+import { mockProducts, mockSuppliers } from "../lib/flowaccount/core";
 const env = { FLOW_MODE: "live", FLOW_ENVIRONMENT: "sandbox", FLOW_BASE_URL: SANDBOX_BASE, FLOW_API_APPROVED: "true", FLOW_CLIENT_ID: "sandbox-client", FLOW_CLIENT_SECRET: "sandbox-secret", FLOW_SANDBOX_WRITE_APPROVED: "true" };
 test("read approval cannot enable submission; Production writes remain locked even with flag", () => {
   assert.equal(submissionEnabled({ ...env, FLOW_SANDBOX_WRITE_APPROVED: "false" }), false);
@@ -11,7 +12,7 @@ test("read approval cannot enable submission; Production writes remain locked ev
   assert.equal(submissionConfig(env).baseUrl, SANDBOX_BASE);
 });
 test("sender/admin require Sandbox draft and explicit Sandbox confirmation; editor denied", () => {
-  const body = { catalogEnvironment: "sandbox", warehouse: "", po: "" } as Snapshot;
+  const body = { catalogEnvironment: "sandbox", warehouse: "", po: "", bank: { name: "Test", accountName: "Example", accountNumber: "0012345678", branch: "" }, vatMode: "none", discount: "0", supplier: mockSuppliers[0], items: [{ productId: "201", product: mockProducts[0], quantity: "1", price: "8.50" }] } as Snapshot;
   for (const role of ["sender", "admin"] as const) {
     assert.equal(submissionProblem(role, body, "sandbox", env), null);
     assert.ok(submissionProblem(role, { ...body, catalogEnvironment: "production" }, "sandbox", env));

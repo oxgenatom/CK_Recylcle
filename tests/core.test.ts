@@ -151,3 +151,12 @@ test("inclusive 1070 payload keeps input price and grand total while extracting 
   assert.equal(p.items[0].pricePerUnit, 1070); assert.equal(p.items[0].total, 1070);
   assert.equal(p.vatAmount, 70); assert.equal(p.grandTotal, 1070);
 });
+
+test("no VAT purchase matches exclusive price with VAT disabled", () => {
+  const b: Snapshot = { ...d, vatMode: "none", supplier: mockSuppliers[0], items: d.items.map((i) => ({ ...i, product: mockProducts[0] })) };
+  const p = payload(b, "no-vat");
+  assert.equal(p.isVatInclusive, false);
+  assert.equal(p.isVat, false);
+  assert.equal(p.vatAmount, 0);
+  assert.equal(p.grandTotal, 85);
+});

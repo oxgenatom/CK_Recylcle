@@ -1,4 +1,7 @@
 import "server-only";
+import { cookies,headers } from "next/headers";
+import { multiTenantEnabled,companyCookie,companyHeader } from "./tenancy-config";
+import { TenantService } from "./tenancy";
 import { HttpError } from "./http-error";
 export { HttpError } from "./http-error";
 import { getServerSession, type NextAuthOptions } from "next-auth";
@@ -126,7 +129,7 @@ export const authOptions: NextAuthOptions = {
     },
   },
 };
-export async function actor(allowPasswordChange = false): Promise<Actor> {
+async function legacyActor(allowPasswordChange = false): Promise<Actor> {
   const session = await getServerSession(authOptions);
   const id = (session as unknown as { identity?: string } | null)?.identity;
   if (!id) throw new HttpError(401, "กรุณาเข้าสู่ระบบ");
@@ -158,7 +161,48 @@ export async function actor(allowPasswordChange = false): Promise<Actor> {
   if (!rows.length) throw new HttpError(403, "ไม่มีสิทธิ์เข้าบริษัทนี้");
   return { id, company, role: rows[0].role, canReview: rows[0].can_review, canApprove: rows[0].can_approve, authExpiresAt: session?.expires };
 }
-export function mutationGuard(req: Request) {
+
+export async function authenticatedIdentity(allowPasswordChange=false) {
+  const session=await getServerSession(authOptions);
+  const identity=(session as unknown as {identity?:string}|null)?.identity;
+  if(!identity) throw new HttpError(401,"กรุณาเข้าสู่ระบบ");
+  await verifyRuntimeTarget(db());
+  if(!localIdentityAllowed(identity,process.env) || (identity==='catalog-user'&&!localCatalogLoginAllowed())) throw new HttpError(403,"บัญชีทดสอบใช้ได้เฉพาะเครื่อง local");
+  const profile=await db().query("SELECT status FROM profiles WHERE identity=$1",[identity]);
+  if(profile.rows[0]?.status!=='active') throw new HttpError(403,"บัญชีถูกระงับ");
+  if(identity.startsWith('password|')) {
+    const {rows}=await db().query('SELECT session_version,must_change FROM password_accounts WHERE identity=$1',[identity]);
+    if(!rows.length||rows[0].session_version!==(session as unknown as {sessionVersion:number}).sessionVersion) throw new HttpError(401,"กรุณาเข้าสู่ระบบใหม่");
+    if(rows[0].must_change&&!allowPasswordChange) throw new HttpError(403,"กรุณาเปลี่ยนรหัสผ่านครั้งแรกที่ /account");
+  }
+  return {id:identity,expires:session?.expires};
+}
+export async function selectedCompany(identity:string) {
+  const header=(await headers()).get(companyHeader);
+  const cookie=(await cookies()).get(companyCookie)?.value;
+  const requested=header||cookie;
+  const tenancy=new TenantService();
+  if(requested) return tenancy.company(identity,requested);
+  const choices=await tenancy.companies(identity);
+  const initial=choices.find(c=>c.id===process.env.APP_COMPANY_ID)||choices[0];
+  if(!initial) throw new HttpError(403,"ยังไม่มีสิทธิ์บริษัท กรุณาเลือกหรือสร้างบริษัทที่ /companies");
+  return tenancy.company(identity,initial.id);
+}
+export async function actor(allowPasswordChange=false):Promise<Actor> {
+  if(!multiTenantEnabled()) return legacyActor(allowPasswordChange);
+  const identity=await authenticatedIdentity(allowPasswordChange);
+  let company;
+  try { company=await selectedCompany(identity.id); }
+  catch(e) {
+    if(!(allowPasswordChange&&e instanceof HttpError&&e.status===403)) throw e;
+    const home=await db().query('SELECT company_id FROM password_accounts WHERE identity=$1',[identity.id]);
+    if(!home.rowCount)throw e;
+    return {id:identity.id,company:home.rows[0].company_id,role:'viewer',authExpiresAt:identity.expires};
+  }
+  return {id:identity.id,company:company.id,role:company.role,canReview:company.can_review,canApprove:company.can_approve,authExpiresAt:identity.expires};
+}
+export function mutationGuard(req: Request,companyRequired=true) {
+  if(multiTenantEnabled() && companyRequired && !req.headers.get(companyHeader)) throw new HttpError(409,"กรุณาเปิดหน้าใหม่เพื่อยืนยันบริษัทก่อนบันทึก");
   if (
     req.headers.get("origin") !==
     new URL(process.env.NEXTAUTH_URL || req.url).origin

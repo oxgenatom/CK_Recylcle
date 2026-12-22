@@ -1,3 +1,4 @@
+import { activeMemberships } from "./tenancy-config";
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { db } from './db';
@@ -5,6 +6,7 @@ import { HttpError } from './http-error';
 import type { Actor, Receipt } from './model';
 import { read } from './receipts';
 import { reviewAllowed, submissionHash } from './review-policy';
+import { paymentProblem } from './payment-readiness';
 export async function reviewAction(a: Actor, id: string, version: number, action: string, reason: string) {
   if (!['request-review','approve','return','cancel-review'].includes(action)) throw new HttpError(404,'ไม่พบคำสั่ง');
   if (!reviewAllowed(a,action)) throw new HttpError(403,'ไม่มีสิทธิ์ตรวจทาน/อนุมัติ');
@@ -13,12 +15,16 @@ export async function reviewAction(a: Actor, id: string, version: number, action
   const c = await db().connect();
   try {
     await c.query('BEGIN');
-    const member = await c.query('SELECT role,can_review,can_approve FROM memberships WHERE identity=$1 AND company_id=$2 AND active=true FOR SHARE',[a.id,a.company]);
+    const member = await c.query(`SELECT role,can_review,can_approve FROM ${activeMemberships()} WHERE identity=$1 AND company_id=$2 AND active=true FOR SHARE`,[a.id,a.company]);
     const m = member.rows[0];
     if (!m || !reviewAllowed({role:m.role,canReview:m.can_review,canApprove:m.can_approve},action)) throw new HttpError(403,'สิทธิ์ถูกเพิกถอน');
     const row = await c.query('SELECT * FROM receiving_documents WHERE id=$1 AND company_id=$2 FOR UPDATE',[id,a.company]);
     const d = row.rows[0] as Receipt;
     if (!d || d.version !== version) throw new HttpError(409,'ร่างเปลี่ยนแล้ว กรุณาเปิดใหม่');
+    if (action === 'request-review' || action === 'approve') {
+      const problem = paymentProblem(d.body.bank, d.totals.total);
+      if (problem) throw new HttpError(422,problem);
+    }
     const current = await c.query("SELECT * FROM draft_reviews WHERE document_id=$1 AND status IN ('pending','approved') FOR UPDATE",[id]);
     const review = current.rows[0];
     let next = 'draft';

@@ -2,12 +2,12 @@ import "server-only";
 import { db } from "../db";
 import { HttpError } from "../http-error";
 // Shared across Vercel instances. Reserve before issuing HTTP. Never retry POST.
-export async function reserve() {
+export async function reserve(selectedCompany?:string) {
   const c = await db().connect();
   try {
     await c.query("BEGIN");
     await c.query("SELECT pg_advisory_xact_lock(724002)");
-    const company = process.env.APP_COMPANY_ID;
+    const company = selectedCompany || process.env.APP_COMPANY_ID;
     const limit = 18;
     const r = await c.query(
       "SELECT count(*)::integer AS count FROM flow_request_log WHERE company_id=$1 AND requested_at>now()-interval '1 minute'",

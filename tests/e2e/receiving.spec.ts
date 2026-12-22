@@ -115,41 +115,36 @@ test("mobile/tablet draft persists after reload, decimal total, review and submi
   await page.goto("/");
   await page.getByRole("button", { name: "＋ สร้างใบรับสินค้า" }).click();
   await page.getByLabel("ผู้จำหน่าย", { exact: true }).selectOption("101");
-  await page
-    .getByLabel("ผู้สั่งซื้อ", { exact: true })
-    .fill("คุณทดสอบ " + test.info().project.name);
-  await page
-    .getByLabel("เลขอ้างอิง", { exact: true })
-    .fill("UI-" + test.info().project.name);
+  await expect(page.getByLabel("ผู้ทำรายการ", { exact: true })).toHaveValue("ทิพสุคนธ์ สิงคะกุล");
   await page.getByRole("button", { name: /กระดาษรีไซเคิล ＋/ }).click();
   await page.getByLabel("จำนวนรับ 1", { exact: true }).fill("10");
   await page.getByRole("button", { name: "เก็บร่าง", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.getByRole("status").first()).toContainText(
     "บันทึกบนเซิร์ฟเวอร์แล้ว",
   );
+  const reference = await page.getByLabel("เลขบิล / เลขที่อ้างอิง", { exact: true }).inputValue();
   await page.reload();
   await page
     .getByRole("button")
-    .filter({ hasText: "UI-" + test.info().project.name })
+    .filter({ hasText: reference })
     .click();
-  await expect(page.getByLabel("ผู้สั่งซื้อ", { exact: true })).toHaveValue(
-    "คุณทดสอบ " + test.info().project.name,
+  await expect(page.getByLabel("ผู้ทำรายการ", { exact: true })).toHaveValue(
+    "ทิพสุคนธ์ สิงคะกุล",
   );
   await expect(page.getByLabel("จำนวนรับ 1", { exact: true })).toHaveValue(
     "10",
   );
-  await expect(page.locator(".total b")).toHaveText("90.95 ฿");
+  await expect(page.locator(".total b")).toHaveText("85.00 ฿");
   await page.getByLabel("จำนวนรับ 1", { exact: true }).fill("12");
-  await page.getByText("ภาษี ส่วนลด และข้อมูลเพิ่มเติม", { exact: true }).click();
   await page.getByLabel("ส่วนลดทั้งเอกสาร (บาท)", { exact: true }).fill("5");
   await page.getByRole("button", { name: "เก็บร่าง", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("บันทึกบนเซิร์ฟเวอร์แล้ว");
+  await expect(page.getByRole("status").first()).toContainText("บันทึกบนเซิร์ฟเวอร์แล้ว");
   await page.context().clearCookies();
   await login(page.request);
   await page.reload();
-  await page.getByRole("button").filter({ hasText: "UI-" + test.info().project.name }).click();
+  await page.getByRole("button").filter({ hasText: reference }).click();
   await expect(page.getByLabel("จำนวนรับ 1", { exact: true })).toHaveValue("12");
-  await expect(page.locator(".total b")).toHaveText("103.79 ฿");
+  await expect(page.locator(".total b")).toHaveText("97.00 ฿");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -159,13 +154,13 @@ test("mobile/tablet draft persists after reload, decimal total, review and submi
     path: "test-results/" + test.info().project.name + "-draft.png",
     fullPage: true,
   });
-  await page.getByRole("button", { name: "ตรวจสอบก่อนส่ง →" }).click();
+  await page.getByRole("button", { name: "ตรวจทาน / ส่งเข้า FlowAccount →" }).click();
   await expect(
     page.getByRole("heading", { name: "ตรวจสอบก่อนส่ง" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "ยืนยันส่ง (จำลอง)" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    process.env.MOCK_SCENARIO === "timeout" ? "รอตรวจสอบ" : "สร้างเอกสารแล้ว",
+  await page.getByRole("button", { name: "ส่งเข้า FlowAccount (จำลอง)" }).click();
+  await expect(page.getByRole("status").first()).toContainText(
+    process.env.MOCK_SCENARIO === "timeout" ? "รอตรวจสอบ" : "ส่งเข้า FlowAccount สำเร็จ",
   );
 });
 test("cross-company document is hidden and interrupted submission becomes unknown", async ({
@@ -250,3 +245,5 @@ test("keyboard viewport simulation keeps quantity and footer above obstruction",
     )
     .toBe("0px");
 });
+
+test('duplicate product rows can be removed independently',async({page})=>{await login(page.request);await page.goto('/');await page.getByRole('button',{name:'＋ สร้างใบรับสินค้า'}).click();const add=page.getByRole('button',{name:/กระดาษรีไซเคิล ＋/});await add.first().click();await add.first().click();await expect(page.getByRole('button',{name:'ลบสินค้า 2',exact:true})).toBeEnabled();await page.getByRole('button',{name:'ลบสินค้า 2',exact:true}).click();await expect(page.getByRole('button',{name:'ลบสินค้า 2',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'ลบสินค้า 1',exact:true}).click();await expect(page.getByRole('button',{name:'ลบสินค้า 1',exact:true})).toHaveCount(0);});

@@ -89,26 +89,31 @@ if (test) {
     const totals = calculate(body);
     await d.query("INSERT INTO receiving_documents(id,company_id,body,totals,subtotal,vat,total,mode,created_by,updated_by,status,flow_id,flow_number,flow_document_status) VALUES($1,'mock-company',$2,$3,8.5,0,8.5,'mock','mock-user','mock-user','synced',$4,$5,$6)", [id, JSON.stringify(body), JSON.stringify(totals), `mock-status-${state}-${date}`, `STATUS-${state}-${date}`, state]);
   }
+  // Keep the interrupted-submission fixture otherwise valid, so retry reaches
+  // the unknown-status guard instead of failing payment-detail validation.
   const raw = {
-    supplierId: "101",
+    supplierId: mockSuppliers[0].id,
     buyer: "stale test",
     date: "2026-10-08",
     reference: "stale",
     notes: "",
     warehouse: "",
     po: "",
-    vatMode: "exclusive",
+    vatMode: "none" as const,
     discount: "0",
-    supplier: { id: "101", name: "Mock" },
-    items: [],
+    supplier: mockSuppliers[0],
+    catalogEnvironment: "mock",
+    bank: { name: "ธนาคารทดสอบ", accountName: "บัญชีทดสอบค้างส่ง", accountNumber: "0012345678", branch: "" },
+    items: [{ productId: mockProducts[0].id, product: mockProducts[0], quantity: "1", price: "8.50" }],
   };
+  const rawTotals = calculate(raw);
   for (const [id, company, status] of [
     ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "other-company", "draft"],
     ["bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "mock-company", "submitting"],
   ])
     await d.query(
-      "INSERT INTO receiving_documents(id,company_id,body,totals,subtotal,vat,total,mode,created_by,updated_by,status,updated_at) VALUES($1,$2,$3,'{}',0,0,0,'mock','mock-user','mock-user',$4,now()-interval '5 minutes')",
-      [id, company, JSON.stringify(raw), status],
+      "INSERT INTO receiving_documents(id,company_id,body,totals,subtotal,vat,total,mode,created_by,updated_by,status,updated_at) VALUES($1,$2,$3,$5,$6,$7,$8,'mock','mock-user','mock-user',$4,now()-interval '5 minutes')",
+      [id, company, JSON.stringify(raw), status, JSON.stringify(rawTotals), rawTotals.subtotal, rawTotals.vat, rawTotals.total],
     );
   await d.exec(
     "INSERT INTO submission_attempts(id,document_id,status,request_hash) VALUES('cccccccc-cccc-4ccc-8ccc-cccccccccccc','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','submitting','test')",

@@ -175,13 +175,14 @@ test("cross-company document is hidden and interrupted submission becomes unknow
   const id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
   const r = await (await request.get("/api/receipts/" + id)).json();
   expect(r.status).toBe("unknown");
-  expect(
-    (
-      await post(request, "/api/receipts/" + id + "/submit", {
-        version: r.version,
-      })
-    ).status(),
-  ).toBe(409);
+  const retry = await post(request, "/api/receipts/" + id + "/submit", {
+    version: r.version,
+  });
+  expect(retry.status()).toBe(409);
+  expect((await retry.json()).error).toBe("สถานะนี้ส่งซ้ำไม่ได้");
+  const unchanged = await (await request.get("/api/receipts/" + id)).json();
+  expect(unchanged.status).toBe("unknown");
+  expect(unchanged.version).toBe(r.version);
 });
 
 test("keyboard viewport simulation keeps quantity and footer above obstruction", async ({

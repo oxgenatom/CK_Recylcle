@@ -10,7 +10,7 @@ export default defineConfig({
     actionTimeout: 15000,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    channel: "msedge",
+    ...(process.env.CK_BROWSER_CHANNEL === "msedge" ? { channel: "msedge" } : {}),
   },
   webServer: {
     command: "npm run dev:mock",

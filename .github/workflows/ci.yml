@@ -2,9 +2,13 @@ name: CI
 on:
   push:
   pull_request:
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -19,8 +23,59 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run test:production
+
+  browser:
+    name: Browser / ${{ matrix.suite }}
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: mock
+            command: npm run test:e2e
+            scenario: normal
+            build: false
+          - suite: timeout
+            command: npm run test:e2e -- tests/e2e/receiving.spec.ts
+            scenario: timeout
+            build: false
+          - suite: tenancy
+            command: npx playwright test --config playwright.tenancy.config.ts
+            scenario: normal
+            build: true
+          - suite: flowaccount-settings
+            command: npx playwright test --config playwright.flowaccount.config.ts
+            scenario: normal
+            build: true
+          - suite: receipt-tenancy
+            command: npx playwright test --config playwright.receipt-tenancy.config.ts
+            scenario: normal
+            build: true
+          - suite: recovery-and-mail
+            command: npx playwright test --config playwright.recovery.config.ts
+            scenario: normal
+            build: true
+    env:
+      MOCK_SCENARIO: ${{ matrix.scenario }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
-      - run: npm run test:e2e
-        env:
-          MOCK_SCENARIO: timeout
+      - run: npm run build
+        if: matrix.build
+      - name: Run ${{ matrix.suite }} browser tests
+        run: ${{ matrix.command }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-${{ matrix.suite }}
+          path: test-results/
+          retention-days: 7

@@ -1,5 +1,6 @@
 "use client";
 import ReceiptPrint from "./ReceiptPrint";
+import ReceiptListDate from "./ReceiptListDate";
 import ReceiptExportActions from "./ReceiptExportActions";
 import type { ReceiptPrintSettings } from "@/lib/receipt-print-settings";
 import DailyReport from "./DailyReport";
@@ -517,7 +518,7 @@ export default function Workspace() {
                   <p className="receipt-party">
                     {d.body.supplier.name} · {d.body.buyer}
                   </p>
-                  <small className="receipt-date">{d.body.date}</small>
+                  <ReceiptListDate date={d.body.date} createdAt={d.created_at} />
                   <b className="receipt-total">{formatMoney(d.totals.total)} ฿{excludedFromReport(d) && <small> · ไม่นับรายงาน</small>}</b>
                 </button>
                 {canEdit && d.status === "draft" && <button className="delete draft-delete" disabled={busy} onClick={() => void deleteDraft(d)} aria-label={`ลบฉบับร่าง ${d.body.reference}`}>ลบฉบับร่าง</button>}

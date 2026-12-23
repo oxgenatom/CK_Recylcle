@@ -530,6 +530,7 @@ input[type="checkbox"], input[type="radio"] {
   .receipt-list .receipt-party { color: #748197; font-size: 12px; }
   .receipt-list .badge, .receipt-list .receipt-date { justify-self: start; }
   .receipt-list .receipt-date { font-size: 13px; color: #65758a; }
+  .receipt-list .receipt-recorded-time { display: block; margin-top: 4px; font-size: 11px; white-space: nowrap; }
   .receipt-list .receipt-total { font-size: 17px; }
   .receipt-list .receipt:focus-visible { outline-offset: -3px; }
 }

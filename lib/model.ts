@@ -84,6 +84,7 @@ export type Receipt = {
   flow_checked_at?: string | null;
   flow_connection_key?: string | null;
   mode: string;
+  created_at?: string;
   updated_at: string;
   created_by: string;
   updated_by: string;

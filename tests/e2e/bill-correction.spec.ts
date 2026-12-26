@@ -1,4 +1,10 @@
-import { test, expect, type APIRequestContext } from "@playwright/test";
+import {
+  test,
+  expect,
+  type APIRequestContext,
+  type Page,
+  type TestInfo,
+} from "@playwright/test";
 import { randomUUID } from "node:crypto";
 const origin = "http://127.0.0.1:" + (process.env.CK_PORT || "3000");
 async function login(request: APIRequestContext, user: string) {
@@ -21,9 +27,11 @@ async function post(request: APIRequestContext, path: string, data: unknown) {
   return response.json();
 }
 
-test("employee corrects products, quantity and price on a returned bill, reviews totals and resubmits the same bill", async ({
-  page,
-}, testInfo) => {
+async function correctBillOnPage(
+  page: Page,
+  testInfo: TestInfo,
+  correctingUser: string,
+) {
   await login(page.request, "mock-editor");
   const bank = {
     name: "ธนาคารทดสอบ",
@@ -69,9 +77,21 @@ test("employee corrects products, quantity and price on a returned bill, reviews
     version: sent.payment.version,
     reason: "ใส่สินค้าผิด",
   });
-  await login(page.request, "mock-editor");
-  await page.goto(`/payments/${payment.id}`);
-  const panel = page.getByRole("region", { name: "แก้รายการสินค้าในบิลเดิม" });
+  await login(page.request, correctingUser);
+  if (correctingUser === "mock-user") {
+    await page.goto("/payments/history?status=returned");
+    await page.locator(`a[href="/payments/${payment.id}"]`).click();
+  } else {
+    await page.goto(`/payments/${payment.id}`);
+  }
+  if (correctingUser === "mock-user") {
+    await expect(
+      page.getByRole("button", { name: "แก้ไขข้อมูล", exact: true }),
+    ).toHaveCount(0);
+  }
+  const panel = page.getByRole("region", {
+    name: "แก้รายการสินค้าในบิลเดิม",
+  });
   await panel
     .getByRole("button", { name: "แก้รายการสินค้า จำนวน และราคา" })
     .click();
@@ -128,6 +148,12 @@ test("employee corrects products, quantity and price on a returned bill, reviews
   const final = await (await page.request.get(route)).json();
   expect(final.payment.amount).toBe("30.86");
   expect(final.payment.status).toBe("pending");
+  expect(final.payment.createdBy).toBe("mock-editor");
+  expect(
+    final.events.find(
+      (e: { action: string }) => e.action === "bill-items-synced",
+    ).actor,
+  ).toBe(correctingUser);
   const updated = await (
     await page.request.get(`/api/receipts/${draft.id}`)
   ).json();
@@ -150,7 +176,12 @@ test("employee corrects products, quantity and price on a returned bill, reviews
     path: testInfo.outputPath("corrected-receipt.png"),
     fullPage: true,
   });
-});
+}
+for (const correctingUser of ["mock-editor", "mock-user"]) {
+  test(`${correctingUser} corrects products, quantity and price on an employee's returned bill and resubmits the same bill`, async ({
+    page,
+  }, testInfo) => correctBillOnPage(page, testInfo, correctingUser));
+}
 
 test("uncertain product corrections freeze financial edits and expose recovery rather than creating another bill", async ({
   page,

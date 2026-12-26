@@ -31,6 +31,7 @@ import {
   billCorrectionLocks,
   billCorrectionBusy,
   billCorrectionPending,
+  canSubmitBillCorrection,
 } from "./bill-correction-model";
 import { syncFlowBillItems } from "../flowaccount/bill-items";
 type Row = Record<string, any>;
@@ -97,6 +98,12 @@ function mapAttachment(r: Row): PaymentAttachment {
   };
 }
 const versionInput = z.number().int().positive();
+function canSubmitPayment(row: Row, a: Actor) {
+  return (
+    paymentCapabilities(mapPayment(row), a).canSubmit ||
+    canSubmitBillCorrection(row, a)
+  );
+}
 function billSyncBusy(row: Row) {
   if (billCorrectionBusy(row)) return true;
   const sync = row.source_snapshot?.flowBillBankSync;
@@ -459,12 +466,13 @@ export class PaymentService {
     keyCheck(key);
     // Bind retries to the reviewed version before any external financial write.
     const previous = await this.transaction(a, async (c) => {
-      const p = mapPayment(await this.row(c, a, id));
+      const row = await this.row(c, a, id),
+        p = mapPayment(row);
       const record = await this.idempotencyRecord(c, a, "submit:" + id, key, b);
       if (record.response === null) {
         if (p.version !== b.version)
           throw new HttpError(409, "รายการเปลี่ยนแล้ว กรุณาเปิดใหม่");
-        if (!paymentCapabilities(p, a).canSubmit)
+        if (!canSubmitPayment(row, a))
           throw new HttpError(403, "ไม่มีสิทธิ์ส่งคำขอจ่ายนี้");
       }
       return record;
@@ -482,7 +490,7 @@ export class PaymentService {
       const row = await this.row(c, a, id, true),
         payment = mapPayment(row);
       if (!needsBillBankSync(row)) return null;
-      if (!paymentCapabilities(payment, a).canSubmit)
+      if (!canSubmitPayment(row, a))
         throw new HttpError(403, "ไม่มีสิทธิ์ส่งคำขอจ่ายนี้");
       if (payment.version !== b.version)
         throw new HttpError(409, "รายการเปลี่ยนแล้ว กรุณาเปิดใหม่");
@@ -554,7 +562,7 @@ export class PaymentService {
             sync?.leaseToken !== claim.leaseToken ||
             p.version !== claim.version ||
             p.status !== "returned" ||
-            !paymentCapabilities(p, a).canSubmit ||
+            !canSubmitPayment(row, a) ||
             scope.environment !== claim.environment ||
             !bankDetailFields.every((field) => p[field] === claim.bank[field])
           )
@@ -706,7 +714,7 @@ export class PaymentService {
           );
         if (
           !(action === "submit"
-            ? caps.canSubmit
+            ? canSubmitPayment(row, a)
             : action === "return"
               ? caps.canReturn
               : action === "cancel"
@@ -830,6 +838,7 @@ export class PaymentService {
             ? { ...sync, state: "pending", code: "bank_changes_pending" }
             : null;
       const capabilities = paymentCapabilities(p, a);
+      capabilities.canSubmit = canSubmitPayment(row, a);
       if (billSyncLocksEditing(row)) {
         capabilities.canEdit = false;
         capabilities.canCancel = false;

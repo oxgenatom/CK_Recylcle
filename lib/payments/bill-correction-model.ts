@@ -30,6 +30,31 @@ export type BillCorrectionView = {
   canEdit: boolean;
 };
 
+export function canCorrectReturnedBill(
+  row: Record<string, any>,
+  actor: { id: string; role: string },
+) {
+  return (
+    !!row.source_document_id &&
+    row.status === "returned" &&
+    (actor.role === "admin" ||
+      (actor.role === "editor" && row.created_by === actor.id))
+  );
+}
+
+export function canSubmitBillCorrection(
+  row: Record<string, any>,
+  actor: { id: string; role: string },
+) {
+  const correction = row.source_snapshot?.billCorrection;
+  return (
+    canCorrectReturnedBill(row, actor) &&
+    !!correction &&
+    (correction.state !== "synced" ||
+      correction.syncedPaymentVersion === row.version)
+  );
+}
+
 export function billCorrectionLocks(row: Record<string, any>) {
   return ["preparing", "sending", "uncertain"].includes(
     row.source_snapshot?.billCorrection?.state,

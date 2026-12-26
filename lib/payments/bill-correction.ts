@@ -21,6 +21,7 @@ import {
   billCorrectionLocks,
   billCorrectionBusy,
   billCorrectionPending,
+  canCorrectReturnedBill,
   type BillCorrectionView,
 } from "./bill-correction-model";
 
@@ -120,12 +121,11 @@ export class BillCorrectionService {
     version?: number,
     acceptStatusRefresh = false,
   ) {
-    if (
-      p.created_by !== a.id ||
-      !["admin", "editor"].includes(a.role) ||
-      p.status !== "returned"
-    )
-      throw new HttpError(403, "แก้บิลได้เฉพาะคำขอจ่ายของตนเองที่ส่งกลับแก้ไข");
+    if (!canCorrectReturnedBill(p, a))
+      throw new HttpError(
+        403,
+        "แก้บิลได้เฉพาะคำขอที่ส่งกลับแก้ไข โดยเจ้าของคำขอหรือแอดมินของบริษัท",
+      );
     if (version !== undefined && p.version !== version)
       throw new HttpError(409, "รายการเปลี่ยนแล้ว กรุณาเปิดใหม่");
     if (
@@ -434,7 +434,11 @@ export class BillCorrectionService {
             ...p.source_snapshot,
             amount: totals.total,
             sourceVersion: changed.version,
-            billCorrection: { ...next, syncedAt: new Date().toISOString() },
+            billCorrection: {
+              ...next,
+              syncedAt: new Date().toISOString(),
+              syncedPaymentVersion: p.version,
+            },
           };
           await c.query(
             "UPDATE payment_requests SET amount=$2,source_document_version=$3,source_snapshot=$4,updated_at=now() WHERE id=$1",

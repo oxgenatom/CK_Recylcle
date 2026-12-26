@@ -9,6 +9,7 @@ import {
 } from "../lib/receipt-print-settings";
 import {
   mapContacts,
+  payload,
   mockProducts,
   mockSuppliers,
 } from "../lib/flowaccount/core";
@@ -124,6 +125,54 @@ test("custom text is escaped and multiline, optional footer sections and print d
   assert.match(
     renderToStaticMarkup(createElement(ReceiptPrint, { receipt: cancelled })),
     /เอกสารยกเลิก\/ลบแล้ว/,
+  );
+});
+
+test("supplier address can be hidden across bill outputs while retaining stored data and the FlowAccount reference", () => {
+  const addressed = {
+    ...receipt,
+    body: {
+      ...receipt.body,
+      supplier: { ...receipt.body.supplier, address: "99 ถนนผู้จำหน่าย ระยอง" },
+    },
+  };
+  const original = JSON.stringify(addressed);
+  const outbound = payload(addressed.body, addressed.id);
+  for (const mode of [{}, { preview: true }, { image: true }]) {
+    for (const showSupplierAddress of [true, false]) {
+      const html = renderToStaticMarkup(
+        createElement(ReceiptPrint, {
+          receipt: addressed,
+          settings: { ...defaultReceiptPrintSettings, showSupplierAddress },
+          ...mode,
+        }),
+      );
+      assert.equal(
+        html.includes(addressed.body.supplier.address),
+        showSupplierAddress,
+      );
+      assert.ok(html.includes(addressed.body.supplier.name));
+      assert.ok(html.includes("เบอร์โทรศัพท์ลูกค้า: -"));
+      assert.ok(html.includes(addressed.body.reference));
+      assert.ok(!html.includes("<br/><br/>"));
+    }
+  }
+  assert.equal(JSON.stringify(addressed), original);
+  assert.deepEqual(payload(addressed.body, addressed.id), outbound);
+  assert.equal(outbound.contactAddress, addressed.body.supplier.address);
+  assert.equal(outbound.reference, "ME-20261222-01");
+  assert.equal("documentSerial" in outbound, false);
+  const { showSupplierAddress, ...legacy } = defaultReceiptPrintSettings;
+  assert.equal(
+    receiptPrintSettingsSchema.parse(legacy).showSupplierAddress,
+    true,
+  );
+  assert.equal(
+    receiptPrintSettingsSchema.safeParse({
+      ...legacy,
+      showSupplierAddress: "false",
+    }).success,
+    false,
   );
 });
 

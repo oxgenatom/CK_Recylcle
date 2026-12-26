@@ -53,8 +53,12 @@ export default function ReceiptPrint({
         <br />
         ผู้จำหน่าย: {r.body.supplier.name}
         <br />
-        {r.body.supplier.address}
-        <br />
+        {settings.showSupplierAddress && r.body.supplier.address && (
+          <>
+            {r.body.supplier.address}
+            <br />
+          </>
+        )}
         เบอร์โทรศัพท์ลูกค้า:{" "}
         {(r.body.customerPhone ?? r.body.supplier.phone)?.trim() || "-"}
         <br />

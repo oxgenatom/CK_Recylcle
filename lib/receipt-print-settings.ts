@@ -13,6 +13,7 @@ export const receiptPrintSettingsSchema = z
     paperWidth: z.enum(["58", "80"]),
     fontSize: z.enum(["small", "normal", "large"]),
     dateFormat: z.enum(receiptDateFormats).default("iso"),
+    showSupplierAddress: z.boolean().default(true),
     showBank: z.boolean(),
     showSignature: z.boolean(),
   })
@@ -33,6 +34,7 @@ export const defaultReceiptPrintSettings: ReceiptPrintSettings = {
   paperWidth: "80",
   fontSize: "normal",
   dateFormat: "iso",
+  showSupplierAddress: true,
   showBank: true,
   showSignature: true,
 };

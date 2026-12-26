@@ -485,9 +485,23 @@ export default function ReceiptSettings() {
                   <div className={styles.sectionHeading}>
                     <span>04</span>
                     <div>
-                      <h2>วันที่ กระดาษ และตัวอักษร</h2>
+                      <h2>ข้อมูลบนบิล วันที่ กระดาษ และตัวอักษร</h2>
                     </div>
                   </div>
+                  <label className={styles.check}>
+                    <input
+                      type="checkbox"
+                      checked={settings.showSupplierAddress}
+                      onChange={(e) =>
+                        change("showSupplierAddress", e.target.checked)
+                      }
+                    />
+                    แสดงที่อยู่ผู้จำหน่ายบนบิล
+                  </label>
+                  <p className={styles.hint}>
+                    ปิดเพื่อซ่อนที่อยู่ในตัวอย่างบิล งานพิมพ์ และรูปบิล
+                    ข้อมูลที่อยู่ในระบบและที่ส่งไป FlowAccount ยังคงเดิม
+                  </p>
                   <label>
                     รูปแบบวันที่
                     <select

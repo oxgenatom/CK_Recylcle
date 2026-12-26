@@ -212,6 +212,11 @@ test("admin designs, previews and persists company bill settings on all screen s
       .getByLabel("ขนาดตัวอักษร", { exact: true })
       .selectOption("large");
     await page.getByLabel("แสดงบัญชีธนาคารลูกค้า").uncheck();
+    await expect(page.getByLabel("แสดงที่อยู่ผู้จำหน่ายบนบิล")).toBeChecked();
+    await expect(sheet).toContainText("99 ถนนตัวอย่าง เขตตัวอย่าง กรุงเทพฯ");
+    await page.getByLabel("แสดงที่อยู่ผู้จำหน่ายบนบิล").uncheck();
+    await expect(sheet).not.toContainText("99 ถนนตัวอย่าง เขตตัวอย่าง กรุงเทพฯ");
+    await expect(sheet).toContainText("โทร. 02-123-4567");
     await page.getByLabel("แสดงช่องลงชื่อผู้รับสินค้า").uncheck();
     await expect(sheet).not.toContainText("เลขที่บัญชี");
     await expect(sheet).not.toContainText("ผู้รับสินค้า");
@@ -222,6 +227,8 @@ test("admin designs, previews and persists company bill settings on all screen s
       "บันทึกการตั้งค่าบิลแล้ว",
     );
     await page.reload();
+    await expect(page.getByLabel("แสดงที่อยู่ผู้จำหน่ายบนบิล")).not.toBeChecked();
+    await expect(sheet).not.toContainText("99 ถนนตัวอย่าง เขตตัวอย่าง กรุงเทพฯ");
     await expect(page.getByLabel("ชื่อบริษัท / ชื่อร้าน")).toHaveValue(
       "บริษัท เอ็มอี รีไซเคิล จำกัด",
     );

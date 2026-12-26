@@ -1,6 +1,6 @@
 import type { Receipt, Supplier } from "@/lib/model";
 import { printBank } from "@/lib/print-bank";
-import { formatMoney, formatQuantity } from "@/lib/format-money";
+import { formatMoney, formatQuantity, formatUnitPrice } from "@/lib/format-money";
 import { excludedFromReport } from "@/lib/receipt-status";
 import { formatReceiptDate } from "@/lib/receipt-date";
 import type { CSSProperties } from "react";
@@ -72,7 +72,7 @@ export default function ReceiptPrint({
           </strong>
           <div>
             {formatQuantity(line.quantity)} {line.product.unit} ×{" "}
-            {formatMoney(line.price)}
+            {formatUnitPrice(line.price)}
             <span>{formatMoney(r.totals.lines[i])}</span>
           </div>
         </div>

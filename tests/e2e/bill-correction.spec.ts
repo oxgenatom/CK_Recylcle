@@ -142,6 +142,7 @@ test("employee corrects products, quantity and price on a returned bill, reviews
   expect(final.payment.sourceVersion).toBe(updated.version);
   await page.goto(`/receipts/${draft.id}/view?payment=${payment.id}`);
   await expect(page.locator(".receipt80")).toContainText("30.86");
+  await expect(page.locator(".receipt80")).toContainText("12.3456");
   await expect(page.locator(".receipt80")).toContainText(
     original.body.reference,
   );

@@ -221,16 +221,29 @@ test("VAT-inclusive and exclusive bills retain the VAT row and correct price not
       items: receipt.body.items.map((item) => ({ ...item, price: "107.00" })),
     };
     const taxed = { ...receipt, body, totals: calculate(body) };
-    const expected = vatMode === "inclusive"
-      ? { taxable: "100.00", vat: "7.00", total: "107.00", note: "ราคารวม VAT" }
-      : { taxable: "107.00", vat: "7.49", total: "114.49", note: "ราคาไม่รวม VAT" };
+    const expected =
+      vatMode === "inclusive"
+        ? {
+            taxable: "100.00",
+            vat: "7.00",
+            total: "107.00",
+            note: "ราคารวม VAT",
+          }
+        : {
+            taxable: "107.00",
+            vat: "7.49",
+            total: "114.49",
+            note: "ราคาไม่รวม VAT",
+          };
     for (const mode of [{}, { preview: true }, { image: true }]) {
       const html = renderToStaticMarkup(
         createElement(ReceiptPrint, { receipt: taxed, ...mode }),
       );
       assert.ok(html.includes(`<dt>ยอดรวม</dt><dd>${expected.taxable}</dd>`));
       assert.ok(html.includes(`<dt>VAT</dt><dd>${expected.vat}</dd>`));
-      assert.ok(html.includes(`<dt>ยอดสุทธิ (บาท)</dt><dd>${expected.total}</dd>`));
+      assert.ok(
+        html.includes(`<dt>ยอดสุทธิ (บาท)</dt><dd>${expected.total}</dd>`),
+      );
       assert.ok(html.includes(`<p>${expected.note}</p>`));
     }
   }
@@ -250,6 +263,21 @@ test("contact phone imports both supported phone fields without showing undefine
     phones.map((supplier) => supplier.phone),
     ["021234567", "0812345678", ""],
   );
+});
+
+test("unit prices preserve four decimal places across printed bills, previews and images", () => {
+  const body = {
+    ...receipt.body,
+    items: [{ ...receipt.body.items[0], quantity: "2.5", price: "12.3456" }],
+  };
+  const priced = { ...receipt, body, totals: calculate(body) };
+  for (const mode of [{}, { preview: true }, { image: true }]) {
+    const html = renderToStaticMarkup(
+      createElement(ReceiptPrint, { receipt: priced, ...mode }),
+    );
+    assert.ok(html.includes("× 12.3456"));
+    assert.ok(html.includes("<dd>30.86</dd>"));
+  }
 });
 
 test("print settings reject blank headings, oversized text and unsupported paper sizes", () => {

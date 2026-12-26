@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { calculate } from "@/lib/money";
+import { formatUnitPrice } from "@/lib/format-money";
 import type { BillCorrectionView } from "@/lib/payments/bill-correction-model";
 import styles from "./payments.module.css";
 
@@ -260,10 +261,7 @@ export default function BillItemsEditor({
             {data.items.map((item, i) => (
               <li key={i}>
                 {item.product.name} · {item.quantity} {item.product.unit} ×{" "}
-                {Number(item.price).toLocaleString("th-TH", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 4,
-                })}
+                {formatUnitPrice(item.price)}
               </li>
             ))}
           </ol>

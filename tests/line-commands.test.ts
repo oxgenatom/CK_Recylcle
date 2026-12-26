@@ -48,6 +48,51 @@ test("signed commands isolate company/day, authorize group members, deduplicate 
     const messages=buildLineCommandMessages(command,report,"https://example.com");const json=JSON.stringify(messages);assert.ok(json.includes('clipboardText'));assert.ok(json.includes('0012345678'));assert.ok(json.includes('ckpay:v1:list:2026-12-12:20'));assert.ok(json.includes('CK-01'));assert.ok(Buffer.byteLength(json)<45000);
     const next=await readLineCommandReport(pool,"command-main",process.env,{...command,offset:20});assert.equal(next.rows.length,5);assert.equal(new Set([...report.rows,...next.rows].map(r=>r.id)).size,25);
   });
+  await t.test("pending lists exclude cancelled and returned requests before totals and pagination, including after resubmission",async()=>{
+    await query("BEGIN");
+    try {
+      const before=await readLineCommandReport(pool,"command-main",process.env,command);
+      const summaryBefore=await readLineCommandReport(pool,"command-main",process.env,{...command,kind:"summary"});
+      const excludedSources:string[]=[];
+      const payments:Record<string,string>={};
+      for(const [index,status] of ["cancelled","returned"].entries()) {
+        const reference=`CK-20261212-0${index+2}`;
+        const source=(await query("SELECT id FROM receiving_documents WHERE company_id='command-main' AND body->>'reference'=$1",[reference])).rows[0].id;
+        excludedSources.push(source);
+        const payment=randomUUID();payments[status]=payment;
+        await query("INSERT INTO payment_requests(id,company_id,mode,environment,payment_no,recipient_name,bank_name,account_number,amount,description,created_by,source_document_id,source_document_version,source_snapshot,status) VALUES($1,'command-main','mock','mock',$2,'Excluded linked','Test','0012345678',10.10,'fixture','fixture',$3,1,'{}',$4)",[payment,`PAY-STATUS-LINKED-${index}`,source,status]);
+        await query("INSERT INTO payment_requests(id,company_id,mode,environment,payment_no,recipient_name,bank_name,account_number,amount,description,created_by,status,created_at) VALUES($1,'command-main','mock','mock',$2,'Excluded standalone','Test','0012345678',99.99,'fixture','fixture',$3,'2026-12-12T05:00:00Z')",[randomUUID(),`PAY-STATUS-STANDALONE-${index}`,status]);
+      }
+      const report=await readLineCommandReport(pool,"command-main",process.env,command);
+      const next=await readLineCommandReport(pool,"command-main",process.env,{...command,offset:20});
+      assert.equal(report.count,before.count-2);
+      assert.equal(report.total,"232.30");assert.equal(report.pendingTotal,"232.30");
+      assert.equal(report.rows.length,20);assert.equal(next.rows.length,3);
+      assert.equal(next.count,report.count);assert.equal(next.total,report.total);
+      const rows=[...report.rows,...next.rows];
+      assert.equal(new Set(rows.map(row=>row.id)).size,23);
+      assert.ok(rows.every(row=>!excludedSources.includes(row.id)));
+      assert.ok(rows.some(row=>row.paymentId===paymentId));
+      assert.ok(rows.some(row=>row.paymentId===null));
+      const summary=await readLineCommandReport(pool,"command-main",process.env,{...command,kind:"summary"});
+      assert.equal(summary.count,summaryBefore.count);assert.equal(summary.total,summaryBefore.total);
+      assert.equal(summary.paidCount,summaryBefore.paidCount);
+      assert.ok(summary.rows.some(row=>row.paymentId===payments.cancelled));
+      assert.ok(summary.rows.some(row=>row.paymentId===payments.returned));
+
+      await query("UPDATE payment_requests SET status='pending' WHERE id=$1",[payments.returned]);
+      const resubmitted=await readLineCommandReport(pool,"command-main",process.env,command);
+      assert.equal(resubmitted.count,24);assert.equal(resubmitted.total,"242.40");
+      assert.ok(resubmitted.rows.some(row=>row.paymentId===payments.returned));
+      assert.ok(resubmitted.rows.every(row=>row.paymentId!==payments.cancelled));
+
+      await query("UPDATE payment_requests SET status='returned' WHERE id=$1",[payments.returned]);
+      await query("UPDATE receiving_documents SET body=jsonb_set(body,'{date}','\"2026-12-14\"') WHERE id=ANY($1::uuid[])",[excludedSources]);
+      const empty=await readLineCommandReport(pool,"command-main",process.env,{...command,date:"2026-12-14"});
+      assert.equal(empty.count,0);assert.equal(Number(empty.total),0);assert.equal(empty.rows.length,0);
+      assert.ok(JSON.stringify(buildLineCommandMessages({...command,date:"2026-12-14"},empty,"https://example.com")).includes("ไม่มีรายการรอโอน"));
+    } finally { await query("ROLLBACK"); }
+  });
   await t.test("approved group and its current members are allowed, unrelated chats denied",async()=>{
     assert.equal(await commandSourceAllowed({type:"group",groupId:group},group,'token',fetcher),true);
     assert.equal(await commandSourceAllowed({type:"group",groupId:"C"+'9'.repeat(32)},group,'token',fetcher),false);

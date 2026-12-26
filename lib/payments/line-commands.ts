@@ -17,6 +17,7 @@ export async function readLineCommandReport(pool: Pool, company: string, env: Li
     FROM receiving_documents d LEFT JOIN LATERAL (SELECT * FROM payment_requests r WHERE r.source_document_id=d.id AND r.company_id=d.company_id AND r.mode=d.mode AND r.environment=$3 ORDER BY r.created_at DESC LIMIT 1) p ON true
     WHERE d.company_id=$1 AND d.mode=$2 AND COALESCE(d.body->>'catalogEnvironment',CASE WHEN d.mode='mock' THEN 'mock' ELSE 'sandbox' END)=$3
       AND d.body->>'date'=$4 AND d.status='synced' AND COALESCE(d.flow_document_status,'active')='active'
+      AND (NOT $7::boolean OR p.status IS NULL OR p.status NOT IN ('cancelled','returned'))
     UNION ALL
     SELECT p.id,p.id,p.payment_no,p.recipient_name,p.bank_name,p.account_number,p.amount,p.status='paid' FROM payment_requests p
     WHERE p.company_id=$1 AND p.mode=$2 AND p.environment=$3 AND p.source_document_id IS NULL AND p.status IN ('pending','paid')

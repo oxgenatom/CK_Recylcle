@@ -10,6 +10,7 @@ import {
 } from "react";
 import styles from "./payments.module.css";
 import { safeReturnPath } from "@/lib/safe-return-path";
+import BillItemsEditor from "./BillItemsEditor";
 
 export type Payment = {
   id: string;
@@ -57,6 +58,13 @@ type Capabilities = {
   canConfirmPaid: boolean;
 };
 type Detail = {
+  billItemsSync?: {
+    state: string;
+    updatedAt: string;
+    oldTotal: string;
+    newTotal: string;
+    reason: string;
+  } | null;
   flowBillBankSync?: {
     state: string;
     code: string | null;
@@ -93,6 +101,9 @@ const statusLabels: Record<string, string> = {
   cancelled: "ยกเลิก",
 };
 const eventLabels: Record<string, string> = {
+  "bill-items-staged": "บันทึกร่างแก้รายการสินค้า",
+  "bill-items-synced": "แก้บิลเดิมใน FlowAccount และปรับยอดคำขอจ่ายแล้ว",
+  "bill-items-discarded": "ยกเลิกร่างแก้รายการสินค้า",
   "flow-bank-note-synced": "อัปเดตข้อมูลบัญชีในหมายเหตุบิล FlowAccount แล้ว",
   submit: "ส่งคำขอจ่าย",
   return: "ส่งกลับแก้ไข",
@@ -724,6 +735,7 @@ function PaymentDetail({
   const [detail, setDetail] = useState<Detail | null>(null),
     [busy, setBusy] = useState(false),
     [editing, setEditing] = useState(false),
+    [editingBill, setEditingBill] = useState(false),
     [fields, setFields] = useState<PaymentFields>(blankFields);
   const [confirming, setConfirming] = useState(false),
     [action, setAction] = useState<"return" | "cancel" | null>(null),
@@ -736,14 +748,14 @@ function PaymentDetail({
   );
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
-      if (editing) {
+      if (editing || editingBill) {
         event.preventDefault();
         event.returnValue = "";
       }
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [editing]);
+  }, [editing, editingBill]);
   const route = "/api/payments/" + encodeURIComponent(id);
   const load = useCallback(async () => {
     const d = await paymentApi<Detail>(route);
@@ -776,6 +788,7 @@ function PaymentDetail({
       !["preparing", "sending"].includes(
         detail?.flowBillBankSync?.state || "",
       ) &&
+      !["preparing", "sending"].includes(detail?.billItemsSync?.state || "") &&
       (!detail?.flowSlipSync ||
         !["queued", "retry", "preparing", "sending"].includes(
           detail.flowSlipSync.state,
@@ -789,6 +802,7 @@ function PaymentDetail({
   }, [
     detail?.flowSlipSync?.state,
     detail?.flowBillBankSync?.state,
+    detail?.billItemsSync?.state,
     load,
     onError,
   ]);
@@ -888,7 +902,7 @@ function PaymentDetail({
       <section className={styles.panel}>
         <div className={styles.sectionHeading}>
           <h2>รายละเอียดการจ่าย</h2>
-          {c.canEdit && !editing && (
+          {c.canEdit && !editing && !editingBill && (
             <button
               disabled={busy}
               onClick={() => {
@@ -1067,6 +1081,22 @@ function PaymentDetail({
           </button>
         </section>
       )}
+      {p.sourceDocumentId && p.status === "returned" && !editing && (
+        <BillItemsEditor
+          key={p.version}
+          id={id}
+          version={p.version}
+          syncStamp={detail.billItemsSync?.updatedAt}
+          busy={busy}
+          request={paymentApi}
+          run={run}
+          onSaved={async (message) => {
+            await load();
+            onMessage(message);
+          }}
+          onEditing={setEditingBill}
+        />
+      )}
       <section className={styles.panel}>
         <h2>เอกสารประกอบและสลิป</h2>
         {attachments.length === 0 ? (
@@ -1090,7 +1120,7 @@ function PaymentDetail({
             ))}
           </ul>
         )}
-        {c.canEdit && !editing && (
+        {c.canEdit && !editing && !editingBill && (
           <label className={styles.upload}>
             แนบเอกสารประกอบ (JPEG / PNG / PDF ไม่เกิน 4 MB)
             <input
@@ -1106,7 +1136,7 @@ function PaymentDetail({
           </label>
         )}
       </section>
-      {!editing && (
+      {!editing && !editingBill && (
         <div className={styles.actions}>
           {c.canCancel && (
             <button
@@ -1138,7 +1168,12 @@ function PaymentDetail({
               disabled={busy}
               onClick={() => void run(() => transition("submit"))}
             >
-              {busy ? "กำลังดำเนินการ…" : "ส่งคำขอจ่าย"}
+              {busy
+                ? "กำลังดำเนินการ…"
+                : detail.billItemsSync &&
+                    detail.billItemsSync.state !== "synced"
+                  ? "ส่งแก้บิลเดิมและส่งคำขอจ่าย"
+                  : "ส่งคำขอจ่าย"}
             </button>
           )}
           {c.canConfirmPaid && (

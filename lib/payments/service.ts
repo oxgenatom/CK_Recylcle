@@ -5,6 +5,7 @@ import { randomUUID, createHash } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import Decimal from "decimal.js";
+import { calculate } from "../money";
 import { db } from "../db";
 import { HttpError } from "../http-error";
 import type { Actor, Snapshot } from "../model";
@@ -25,6 +26,13 @@ import {
 } from "./model";
 import { inspectPaymentFile } from "./storage";
 import { queuePaymentNotification } from "./notification-outbox";
+import { BillCorrectionService } from "./bill-correction";
+import {
+  billCorrectionLocks,
+  billCorrectionBusy,
+  billCorrectionPending,
+} from "./bill-correction-model";
+import { syncFlowBillItems } from "../flowaccount/bill-items";
 type Row = Record<string, any>;
 type Client = Pick<PoolClient, "query">;
 const bankDetailFields = [
@@ -90,6 +98,7 @@ function mapAttachment(r: Row): PaymentAttachment {
 }
 const versionInput = z.number().int().positive();
 function billSyncBusy(row: Row) {
+  if (billCorrectionBusy(row)) return true;
   const sync = row.source_snapshot?.flowBillBankSync;
   return (
     ["preparing", "sending"].includes(sync?.state) &&
@@ -97,6 +106,7 @@ function billSyncBusy(row: Row) {
   );
 }
 function billSyncLocksEditing(row: Row) {
+  if (billCorrectionLocks(row)) return true;
   return ["preparing", "sending", "uncertain"].includes(
     row.source_snapshot?.flowBillBankSync?.state,
   );
@@ -119,6 +129,7 @@ export class PaymentService {
   constructor(
     private pool: Pool = db(),
     private syncBankNote: typeof syncFlowBillBankNote = syncFlowBillBankNote,
+    private syncItems: typeof syncFlowBillItems = syncFlowBillItems,
   ) {}
   private async transaction<T>(a: Actor, run: (c: Client) => Promise<T>) {
     const c = await this.pool.connect();
@@ -264,14 +275,13 @@ export class PaymentService {
       [id, a.company, a.id, action, version, JSON.stringify(detail)],
     );
   }
-  private async idempotent<T>(
+  private async idempotencyRecord(
     c: Client,
     a: Actor,
     operation: string,
     key: string | undefined,
     body: unknown,
-    run: () => Promise<T>,
-  ): Promise<T> {
+  ) {
     const k = keyCheck(key),
       s = await paymentScope(a.company, c),
       hash = createHash("sha256").update(JSON.stringify(body)).digest("hex");
@@ -285,7 +295,24 @@ export class PaymentService {
     );
     if (r.rows[0].request_hash !== hash)
       throw new HttpError(409, "Idempotency-Key นี้ถูกใช้กับข้อมูลอื่นแล้ว");
-    if (r.rows[0].response !== null) return r.rows[0].response as T;
+    return { k, s, response: r.rows[0].response };
+  }
+  private async idempotent<T>(
+    c: Client,
+    a: Actor,
+    operation: string,
+    key: string | undefined,
+    body: unknown,
+    run: () => Promise<T>,
+  ): Promise<T> {
+    const { k, s, response } = await this.idempotencyRecord(
+      c,
+      a,
+      operation,
+      key,
+      body,
+    );
+    if (response !== null) return response as T;
     const result = await run();
     await c.query(
       "UPDATE payment_idempotency SET response=$1 WHERE company_id=$2 AND mode=$3 AND environment=$4 AND actor=$5 AND operation=$6 AND key=$7",
@@ -430,6 +457,25 @@ export class PaymentService {
   async submit(a: Actor, id: string, raw: unknown, key?: string) {
     const b = z.object({ version: versionInput }).strict().parse(raw);
     keyCheck(key);
+    // Bind retries to the reviewed version before any external financial write.
+    const previous = await this.transaction(a, async (c) => {
+      const p = mapPayment(await this.row(c, a, id));
+      const record = await this.idempotencyRecord(c, a, "submit:" + id, key, b);
+      if (record.response === null) {
+        if (p.version !== b.version)
+          throw new HttpError(409, "รายการเปลี่ยนแล้ว กรุณาเปิดใหม่");
+        if (!paymentCapabilities(p, a).canSubmit)
+          throw new HttpError(403, "ไม่มีสิทธิ์ส่งคำขอจ่ายนี้");
+      }
+      return record;
+    });
+    if (previous.response !== null)
+      return previous.response as { payment: Payment };
+    await new BillCorrectionService(this.pool, this.syncItems).apply(
+      a,
+      id,
+      b.version,
+    );
     const claim = await this.transaction(a, async (c) => {
       if (!needsBillBankSync(await this.row(c, a, id))) return null;
       const source = await this.lockPaymentSource(c, a, id, true);
@@ -648,6 +694,11 @@ export class PaymentService {
         if (p.version !== b.version)
           throw new HttpError(409, "รายการเปลี่ยนแล้ว กรุณาตรวจข้อมูลล่าสุด");
         const caps = paymentCapabilities(p, a);
+        if (action === "submit" && billCorrectionPending(row))
+          throw new HttpError(
+            409,
+            "ต้องส่งแก้บิลเดิมใน FlowAccount ให้สำเร็จก่อนส่งคำขอจ่าย",
+          );
         if (billSyncLocksEditing(row))
           throw new HttpError(
             409,
@@ -793,6 +844,17 @@ export class PaymentService {
         [id],
       );
       return {
+        billItemsSync: row.source_snapshot?.billCorrection
+          ? {
+              state: row.source_snapshot.billCorrection.state,
+              updatedAt: row.source_snapshot.billCorrection.updatedAt,
+              oldTotal: row.source_snapshot.billCorrection.before
+                ? calculate(row.source_snapshot.billCorrection.before).total
+                : null,
+              newTotal: row.source_snapshot.billCorrection.totals?.total,
+              reason: row.source_snapshot.billCorrection.reason,
+            }
+          : null,
         flowBillBankSync: visibleSync
           ? {
               state: visibleSync.state,

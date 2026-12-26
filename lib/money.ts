@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
 import type { Draft, Totals } from "./model";
 Decimal.set({ precision: 40, rounding: Decimal.ROUND_HALF_UP });
-export function calculate(d: Draft): Totals {
+export function calculate(d: Pick<Draft, "items" | "discount" | "vatMode">): Totals {
   const lines = d.items.map((i) =>
     new Decimal(i.quantity).mul(i.price).toDecimalPlaces(2).toFixed(2),
   );

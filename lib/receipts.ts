@@ -593,6 +593,9 @@ export async function refreshFlowStatus(a: Actor, id: string, version: number) {
     await c.query("BEGIN");
     const member = await c.query(`SELECT role FROM ${activeMemberships()} WHERE identity=$1 AND company_id=$2 AND active=true FOR SHARE`, [a.id, a.company]);
     if (!member.rowCount) throw new HttpError(403, "สิทธิ์ผู้ใช้ถูกเพิกถอน");
+    await c.query("SELECT id FROM receiving_documents WHERE id=$1 FOR UPDATE", [id]);
+    const correcting = await c.query("SELECT 1 FROM payment_requests WHERE source_document_id=$1 AND company_id=$2 AND status='returned' AND source_snapshot->'billCorrection'->>'state' IN('pending','failed','preparing','sending','uncertain') LIMIT 1", [id, a.company]);
+    if (correcting.rowCount) throw new HttpError(409, "กำลังตรวจผลแก้รายการสินค้าใน FlowAccount กรุณาตรวจผลจากคำขอจ่ายก่อน");
     const updated = await c.query(
       "UPDATE receiving_documents SET flow_document_status=$1,flow_status_name=$2,flow_checked_at=now(),flow_connection_key=$3,version=version+1,updated_at=now(),updated_by=$4 WHERE id=$5 AND company_id=$6 AND mode=$7 AND status='synced' AND version=$8 AND flow_id=$9 AND COALESCE(body->>'catalogEnvironment',CASE WHEN mode='mock' THEN 'mock' ELSE 'sandbox' END)=$10 RETURNING id",
       [observation.state, observation.name, key, a.id, id, a.company, mode(), version, d.flow_id, environment],

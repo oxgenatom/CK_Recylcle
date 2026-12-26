@@ -63,7 +63,7 @@ export async function saveCompanyFlow(identity:string,raw:unknown,pool:Pool=db()
     const company=await c.query("SELECT flow_environment FROM companies WHERE id=$1 FOR UPDATE",[b.companyId]);
     const previousEnvironment=company.rows[0].flow_environment||env.FLOW_ENVIRONMENT||"sandbox";
     const switched=previousEnvironment!==b.environment;
-    const outstanding=await c.query("SELECT 1 FROM receiving_documents WHERE company_id=$1 AND mode='live' AND status IN('submitting','unknown') UNION ALL SELECT 1 FROM submission_jobs WHERE company_id=$1 AND status='running' UNION ALL SELECT 1 FROM payment_slip_sync_jobs WHERE company_id=$1 AND state='sending' LIMIT 1",[b.companyId]);
+    const outstanding=await c.query("SELECT 1 FROM receiving_documents WHERE company_id=$1 AND mode='live' AND status IN('submitting','unknown') UNION ALL SELECT 1 FROM submission_jobs WHERE company_id=$1 AND status='running' UNION ALL SELECT 1 FROM payment_slip_sync_jobs WHERE company_id=$1 AND state='sending' UNION ALL SELECT 1 FROM payment_requests WHERE company_id=$1 AND mode='live' AND (source_snapshot->'billCorrection'->>'state' IN('preparing','sending','uncertain') OR source_snapshot->'flowBillBankSync'->>'state' IN('preparing','sending','uncertain')) LIMIT 1",[b.companyId]);
     if(outstanding.rowCount)throw new HttpError(409,"มีงานส่งค้างหรือยังไม่ทราบผล กรุณาตรวจสอบให้จบก่อนเปลี่ยนการเชื่อมต่อ");
     const existing=(await c.query("SELECT credentials_ciphertext FROM company_flow_connections WHERE company_id=$1 AND environment=$2",[b.companyId,b.environment])).rows[0];
     const previous=existing?decryptCompanyFlow(existing.credentials_ciphertext,b.companyId,b.environment,env):undefined;
